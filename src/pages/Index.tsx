@@ -1,10 +1,10 @@
-import { lazy, Suspense, useState, useCallback, useEffect, useRef } from "react";
+import { lazy, Suspense, useState, useCallback, useEffect } from "react";
 import { useNavigate, useParams, useLocation } from "react-router-dom";
 import PortfolioHeader from "@/components/PortfolioHeader";
-import ProjectStrip from "@/components/ProjectStrip";
+import ProjectCarousel from "@/components/ProjectCarousel";
 import SEOHead from "@/components/SEOHead";
 import JsonLd from "@/components/JsonLd";
-import { projects, getProjectBySlug, getProjectThumbnail, type ProjectData } from "@/data/projects";
+import { getProjectBySlug, type ProjectData } from "@/data/projects";
 
 const loadProjectDetail = () => import("@/components/ProjectDetail");
 const loadInfoOverlay = () => import("@/components/InfoOverlay");
@@ -20,7 +20,6 @@ const Index = () => {
   const [showDetail, setShowDetail] = useState(false);
   const [showInfo, setShowInfo] = useState(false);
   const [hasOpenedInfo, setHasOpenedInfo] = useState(false);
-  const scrollRef = useRef<HTMLDivElement>(null);
 
   const hasOverlay = showDetail || showInfo;
 
@@ -70,26 +69,7 @@ const Index = () => {
         isHome={location.pathname === "/"}
       />
 
-      {/* Horizontal Carousel */}
-      <div
-        className={`portfolio-carousel h-[70vh] lg:h-[60vh] w-screen mt-[20vh] pb-6 overflow-x-auto overflow-y-hidden carousel-scrollbar cursor-grab active:cursor-grabbing ${hasOverlay ? "portfolio-carousel--hidden" : ""}`}
-        ref={scrollRef}
-        role="list"
-        aria-label="Design projects"
-      >
-        <div className="flex h-full w-max">
-          {projects.map((project, index) => (
-            <ProjectStrip
-              key={project.slug}
-              title={project.title}
-              image={getProjectThumbnail(project.imageFolder)}
-              priority={index < 2}
-              onClick={() => openProject(project)}
-              onIntent={loadProjectDetail}
-            />
-          ))}
-        </div>
-      </div>
+      <ProjectCarousel hidden={hasOverlay} onOpen={openProject} onIntent={loadProjectDetail} />
 
       {/* Overlays */}
       <Suspense fallback={null}>

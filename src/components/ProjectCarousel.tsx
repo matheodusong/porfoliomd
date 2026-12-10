@@ -1,0 +1,183 @@
+import { useEffect, useRef, type CSSProperties } from "react";
+import ProjectStrip from "@/components/ProjectStrip";
+import { projects, getProjectThumbnail, type ProjectData } from "@/data/projects";
+
+interface ProjectCarouselProps {
+  hidden: boolean;
+  onOpen: (project: ProjectData) => void;
+  onIntent: () => void;
+}
+
+const step = 360 / projects.length;
+
+export default function ProjectCarousel({ hidden, onOpen, onIntent }: ProjectCarouselProps) {
+  const viewport = useRef<HTMLDivElement>(null);
+  const ring = useRef<HTMLDivElement>(null);
+  const target = useRef(0);
+  const rotation = useRef(0);
+  const dragged = useRef(false);
+
+  useEffect(() => {
+    const element = viewport.current;
+    const rotor = ring.current;
+    element?.toggleAttribute("inert", hidden);
+    if (!element || !rotor || hidden) return;
+
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    let frame = 0;
+    let previousTime = 0;
+    let pointer: {
+      id: number;
+      startX: number;
+      startY: number;
+      lastX: number;
+      lastY: number;
+      axis: "x" | "y" | null;
+    } | null = null;
+
+    const animate = (time: number) => {
+      const elapsed = previousTime ? Math.min(time - previousTime, 64) : 16;
+      previousTime = time;
+      const difference = target.current - rotation.current;
+      rotation.current += reducedMotion.matches ? difference : difference * (1 - Math.exp(-elapsed / 100));
+      rotor.style.transform = `rotateY(${rotation.current}deg)`;
+      if (Math.abs(target.current - rotation.current) > 0.01) {
+        frame = requestAnimationFrame(animate);
+      } else {
+        rotation.current = target.current;
+        rotor.style.transform = `rotateY(${rotation.current}deg)`;
+        frame = 0;
+        previousTime = 0;
+      }
+    };
+    const update = () => {
+      if (!frame) frame = requestAnimationFrame(animate);
+    };
+    const resize = () => {
+      const card = rotor.firstElementChild as HTMLElement | null;
+      if (card) {
+        const radius = (card.offsetWidth + 28) / (2 * Math.tan(Math.PI / projects.length));
+        element.style.setProperty("--carousel-radius", `${radius}px`);
+      }
+    };
+    const wheel = (event: WheelEvent) => {
+      if (event.ctrlKey || event.metaKey) return;
+      event.preventDefault();
+      const delta = Math.abs(event.deltaX) > Math.abs(event.deltaY) ? event.deltaX : event.deltaY;
+      const unit = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? element.clientHeight : 1;
+      target.current -= Math.max(-240, Math.min(240, delta * unit)) * 0.12;
+      update();
+    };
+    const down = (event: PointerEvent) => {
+      if (event.button !== 0 || (event.target as HTMLElement).closest("header")) return;
+      if (!event.isPrimary) return;
+      pointer = {
+        id: event.pointerId,
+        startX: event.clientX,
+        startY: event.clientY,
+        lastX: event.clientX,
+        lastY: event.clientY,
+        axis: null,
+      };
+      dragged.current = false;
+    };
+    const move = (event: PointerEvent) => {
+      if (!pointer || event.pointerId !== pointer.id) return;
+      const dx = event.clientX - pointer.startX;
+      const dy = event.clientY - pointer.startY;
+      if (!pointer.axis && Math.hypot(dx, dy) > 6) {
+        pointer.axis = Math.abs(dx) >= Math.abs(dy) ? "x" : "y";
+        dragged.current = true;
+        element.setPointerCapture(event.pointerId);
+      }
+      if (dragged.current) {
+        const delta = pointer.axis === "x"
+          ? event.clientX - pointer.lastX
+          : event.clientY - pointer.lastY;
+        target.current += delta * 0.22;
+        update();
+      }
+      pointer.lastX = event.clientX;
+      pointer.lastY = event.clientY;
+    };
+    const up = (event: PointerEvent) => {
+      if (!pointer || event.pointerId !== pointer.id) return;
+      if (element.hasPointerCapture(pointer.id)) element.releasePointerCapture(pointer.id);
+      pointer = null;
+    };
+    const keyboard = (event: KeyboardEvent) => {
+      dragged.current = false;
+      if (!["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", "Home", "End"].includes(event.key)) return;
+      event.preventDefault();
+      if (event.key === "Home") target.current = 0;
+      else if (event.key === "End") target.current = -(projects.length - 1) * step;
+      else target.current += ["ArrowLeft", "ArrowUp"].includes(event.key) ? step : -step;
+      update();
+    };
+    const focus = (event: FocusEvent) => {
+      const card = (event.target as HTMLElement).closest<HTMLElement>("[data-carousel-index]");
+      if (!card) return;
+      const angle = -Number(card.dataset.carouselIndex) * step;
+      target.current = angle + Math.round((target.current - angle) / 360) * 360;
+      update();
+    };
+
+    resize();
+    update();
+    const observer = new ResizeObserver(resize);
+    observer.observe(element);
+    window.addEventListener("wheel", wheel, { passive: false });
+    element.addEventListener("pointerdown", down);
+    window.addEventListener("pointermove", move);
+    window.addEventListener("pointerup", up);
+    window.addEventListener("pointercancel", up);
+    element.addEventListener("keydown", keyboard);
+    element.addEventListener("focusin", focus);
+    return () => {
+      cancelAnimationFrame(frame);
+      observer.disconnect();
+      window.removeEventListener("wheel", wheel);
+      element.removeEventListener("pointerdown", down);
+      window.removeEventListener("pointermove", move);
+      window.removeEventListener("pointerup", up);
+      window.removeEventListener("pointercancel", up);
+      element.removeEventListener("keydown", keyboard);
+      element.removeEventListener("focusin", focus);
+    };
+  }, [hidden]);
+
+  return (
+    <div
+      ref={viewport}
+      className={`portfolio-carousel ${hidden ? "portfolio-carousel--hidden" : ""}`}
+      role="region"
+      aria-roledescription="carousel"
+      aria-label="Design projects"
+      aria-hidden={hidden}
+    >
+      <div className="portfolio-carousel__scene">
+        <div ref={ring} className="portfolio-carousel__ring">
+          {projects.map((project, index) => (
+            <div
+              key={project.slug}
+              data-carousel-index={index}
+              className="portfolio-carousel__card"
+              style={{ "--card-angle": `${index * step}deg` } as CSSProperties}
+            >
+              <ProjectStrip
+                title={project.title}
+                image={getProjectThumbnail(project.imageFolder)}
+                priority={index === 0 || index === 1 || index === projects.length - 1}
+                onClick={() => {
+                  if (!dragged.current) onOpen(project);
+                  dragged.current = false;
+                }}
+                onIntent={onIntent}
+              />
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}

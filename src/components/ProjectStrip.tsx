@@ -11,7 +11,7 @@ interface ProjectStripProps {
 const ProjectStrip = memo(({ title, image, priority = false, onClick, onIntent }: ProjectStripProps) => (
   <button
     type="button"
-    className="project-strip relative overflow-hidden cursor-grab active:cursor-grabbing border-r border-border flex items-center justify-center h-full"
+    className="project-strip relative overflow-hidden cursor-grab active:cursor-grabbing flex items-center justify-center h-full w-full"
     onClick={onClick}
     onMouseEnter={onIntent}
     onFocus={onIntent}
@@ -28,6 +28,7 @@ const ProjectStrip = memo(({ title, image, priority = false, onClick, onIntent }
           loading={priority ? "eager" : "lazy"}
           fetchPriority={priority ? "high" : "low"}
           decoding="async"
+          draggable={false}
         />
       </div>
     </div>
