@@ -93,6 +93,8 @@ export default function ProjectCarousel({ hidden, onOpen, onIntent }: ProjectCar
     const down = (event: PointerEvent) => {
       if (event.button !== 0 || (event.target as HTMLElement).closest("header")) return;
       if (!event.isPrimary) return;
+      // Stop inertia so the pressed card stays under the pointer until the click.
+      target.current = rotation.current;
       pointer = {
         id: event.pointerId,
         startX: event.clientX,
@@ -137,6 +139,8 @@ export default function ProjectCarousel({ hidden, onOpen, onIntent }: ProjectCar
       update();
     };
     const focus = (event: FocusEvent) => {
+      // Pointer focus must not move a card before its click is delivered.
+      if (pointer) return;
       const card = (event.target as HTMLElement).closest<HTMLElement>("[data-carousel-index]");
       if (!card) return;
       const angle = -Number(card.dataset.carouselIndex) * step;
