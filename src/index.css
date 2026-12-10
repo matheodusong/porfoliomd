@@ -125,7 +125,7 @@
 
 .portfolio-carousel__card {
   position: absolute;
-  width: 15vw;
+  width: min(28vw, calc(var(--carousel-height) * 0.8));
   height: var(--carousel-height);
   transform: translate(-50%, -50%);
   will-change: transform;
@@ -149,9 +149,9 @@
 
 .project-strip__media {
   position: relative;
-  aspect-ratio: 3 / 4;
-  height: 85%;
-  max-width: 90%;
+  aspect-ratio: 4 / 5;
+  width: 90%;
+  height: auto;
   overflow: hidden;
   transform: scale(0.96);
   transition: transform 0.8s var(--transition-smooth);
@@ -184,6 +184,9 @@
     perspective: 1000px;
   }
 
+  .portfolio-carousel__card {
+    width: min(42vw, calc(var(--carousel-height) * 0.8));
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
