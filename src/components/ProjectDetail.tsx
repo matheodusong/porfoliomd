@@ -75,7 +75,7 @@ const ProjectDetail = ({ project, isOpen, onClose }: ProjectDetailProps) => {
                 <img
                   src={img.src}
                   alt={img.alt}
-                  className="w-full lg:w-auto lg:max-h-full lg:h-auto object-contain transition-all duration-500 hover:scale-[1.02]"
+                  className="w-full lg:w-auto lg:max-h-full lg:h-auto object-contain rounded-[6px] transition-all duration-500 hover:scale-[1.02]"
                   loading={i === 0 ? "eager" : "lazy"}
                   fetchPriority={i === 0 ? "high" : "auto"}
                   decoding="async"
@@ -167,7 +167,7 @@ const ProjectDetail = ({ project, isOpen, onClose }: ProjectDetailProps) => {
               key={lightboxIndex}
               src={images[lightboxIndex].src}
               alt={images[lightboxIndex].alt}
-              className="max-h-[85vh] max-w-[85vw] object-contain"
+              className="max-h-[85vh] max-w-[85vw] object-contain rounded-[6px]"
               initial={{ opacity: 0, scale: 0.95 }}
               animate={{ opacity: 1, scale: 1 }}
               exit={{ opacity: 0, scale: 0.95 }}
