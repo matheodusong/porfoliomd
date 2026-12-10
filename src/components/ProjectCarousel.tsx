@@ -185,6 +185,9 @@ export default function ProjectCarousel({ hidden, onOpen, onIntent }: ProjectCar
         <defs>
           <filter id="carousel-image-blur" x="0" y="0" width="100%" height="100%" colorInterpolationFilters="sRGB">
             <feGaussianBlur stdDeviation="6" edgeMode="duplicate" />
+            <feComponentTransfer>
+              <feFuncA type="discrete" tableValues="1 1" />
+            </feComponentTransfer>
           </filter>
         </defs>
       </svg>
