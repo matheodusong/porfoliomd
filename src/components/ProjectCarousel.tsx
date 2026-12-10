@@ -29,14 +29,18 @@ export default function ProjectCarousel({ hidden, onOpen, onIntent }: ProjectCar
     const cards = Array.from(rotor.children) as HTMLElement[];
     let radiusX = 0;
     let radiusZ = 0;
+    const inclination = 24 * Math.PI / 180;
     const render = () => {
       cards.forEach((card, index) => {
         const angle = (index * step + rotation.current) * Math.PI / 180;
         const x = Math.sin(angle) * radiusX;
-        const z = (Math.cos(angle) - 1) * radiusZ;
-        // Keep every image facing the visitor along a wide, shallow 3D orbit.
-        const tilt = -Math.sin(angle) * 24;
-        card.style.transform = `translate(-50%, -50%) translate3d(${x}px, 0, ${z}px) rotateY(${tilt}deg)`;
+        const depth = Math.cos(angle) * radiusZ;
+        const y = depth * Math.sin(inclination);
+        const z = depth * Math.cos(inclination) - radiusZ;
+        // Face both halves of the inclined ring toward the visitor without mirroring photos.
+        const wrapped = ((index * step + rotation.current) % 360 + 540) % 360 - 180;
+        const yaw = Math.cos(angle) < 0 ? wrapped - Math.sign(wrapped) * 180 : wrapped;
+        card.style.transform = `translate(-50%, -50%) translate3d(${x}px, ${y}px, ${z}px) rotateX(-24deg) rotateY(${yaw}deg)`;
       });
     };
     let pointer: {
@@ -67,8 +71,8 @@ export default function ProjectCarousel({ hidden, onOpen, onIntent }: ProjectCar
       if (!frame) frame = requestAnimationFrame(animate);
     };
     const resize = () => {
-      radiusX = element.clientWidth * 0.43;
-      radiusZ = Math.min(element.clientWidth * 0.3, 420);
+      radiusX = element.clientWidth * 0.42;
+      radiusZ = Math.min(element.clientWidth * 0.38, element.clientHeight * 0.46, 440);
       render();
     };
     const wheel = (event: WheelEvent) => {

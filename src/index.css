@@ -90,7 +90,7 @@
 }
 
 .portfolio-carousel {
-  --carousel-height: 60vh;
+  --carousel-height: min(42vh, 430px);
   position: absolute;
   inset: 0;
   perspective: 1000px;
@@ -125,7 +125,7 @@
 
 .portfolio-carousel__card {
   position: absolute;
-  width: min(28vw, calc(var(--carousel-height) * 2588 / 3883));
+  width: min(18vw, calc(var(--carousel-height) * 2588 / 3883));
   height: var(--carousel-height);
   transform: translate(-50%, -50%);
   will-change: transform;
@@ -196,12 +196,12 @@
 
 @media (max-width: 1023px) {
   .portfolio-carousel {
-    --carousel-height: 70vh;
+    --carousel-height: 38vh;
     perspective: 1000px;
   }
 
   .portfolio-carousel__card {
-    width: min(42vw, calc(var(--carousel-height) * 2588 / 3883));
+    width: min(27vw, calc(var(--carousel-height) * 2588 / 3883));
   }
 }
 
