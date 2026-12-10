@@ -1,4 +1,4 @@
-import { useEffect, useRef, type CSSProperties } from "react";
+import { useEffect, useRef } from "react";
 import ProjectStrip from "@/components/ProjectStrip";
 import { projects, getProjectThumbnail, type ProjectData } from "@/data/projects";
 
@@ -26,6 +26,19 @@ export default function ProjectCarousel({ hidden, onOpen, onIntent }: ProjectCar
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
     let frame = 0;
     let previousTime = 0;
+    const cards = Array.from(rotor.children) as HTMLElement[];
+    let radiusX = 0;
+    let radiusZ = 0;
+    const render = () => {
+      cards.forEach((card, index) => {
+        const angle = (index * step + rotation.current) * Math.PI / 180;
+        const x = Math.sin(angle) * radiusX;
+        const z = (Math.cos(angle) - 1) * radiusZ;
+        // Keep every image facing the visitor along a wide, shallow 3D orbit.
+        const tilt = -Math.sin(angle) * 24;
+        card.style.transform = `translate(-50%, -50%) translate3d(${x}px, 0, ${z}px) rotateY(${tilt}deg)`;
+      });
+    };
     let pointer: {
       id: number;
       startX: number;
@@ -40,12 +53,12 @@ export default function ProjectCarousel({ hidden, onOpen, onIntent }: ProjectCar
       previousTime = time;
       const difference = target.current - rotation.current;
       rotation.current += reducedMotion.matches ? difference : difference * (1 - Math.exp(-elapsed / 100));
-      rotor.style.transform = `rotateY(${rotation.current}deg)`;
+      render();
       if (Math.abs(target.current - rotation.current) > 0.01) {
         frame = requestAnimationFrame(animate);
       } else {
         rotation.current = target.current;
-        rotor.style.transform = `rotateY(${rotation.current}deg)`;
+        render();
         frame = 0;
         previousTime = 0;
       }
@@ -54,11 +67,9 @@ export default function ProjectCarousel({ hidden, onOpen, onIntent }: ProjectCar
       if (!frame) frame = requestAnimationFrame(animate);
     };
     const resize = () => {
-      const card = rotor.firstElementChild as HTMLElement | null;
-      if (card) {
-        const radius = (card.offsetWidth + 28) / (2 * Math.tan(Math.PI / projects.length));
-        element.style.setProperty("--carousel-radius", `${radius}px`);
-      }
+      radiusX = element.clientWidth * 0.43;
+      radiusZ = Math.min(element.clientWidth * 0.3, 420);
+      render();
     };
     const wheel = (event: WheelEvent) => {
       if (event.ctrlKey || event.metaKey) return;
@@ -162,7 +173,6 @@ export default function ProjectCarousel({ hidden, onOpen, onIntent }: ProjectCar
               key={project.slug}
               data-carousel-index={index}
               className="portfolio-carousel__card"
-              style={{ "--card-angle": `${index * step}deg` } as CSSProperties}
             >
               <ProjectStrip
                 title={project.title}

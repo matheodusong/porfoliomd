@@ -90,11 +90,10 @@
 }
 
 .portfolio-carousel {
-  --carousel-radius: 560px;
   --carousel-height: 60vh;
   position: absolute;
   inset: 0;
-  perspective: 1800px;
+  perspective: 1000px;
   perspective-origin: 50% 50%;
   touch-action: none;
   user-select: none;
@@ -114,7 +113,6 @@
   left: 50%;
   width: 0;
   height: 0;
-  transform: translateZ(calc(-1 * var(--carousel-radius)));
   transform-style: preserve-3d;
 }
 
@@ -123,14 +121,14 @@
   width: 0;
   height: 0;
   transform-style: preserve-3d;
-  will-change: transform;
 }
 
 .portfolio-carousel__card {
   position: absolute;
   width: 15vw;
   height: var(--carousel-height);
-  transform: translate(-50%, -50%) rotateY(var(--card-angle)) translateZ(var(--carousel-radius));
+  transform: translate(-50%, -50%);
+  will-change: transform;
   backface-visibility: hidden;
 }
 
@@ -150,25 +148,40 @@
 }
 
 .project-strip__media {
+  position: relative;
   aspect-ratio: 3 / 4;
   height: 85%;
   max-width: 90%;
   overflow: hidden;
   transform: scale(0.96);
+  transition: transform 0.8s var(--transition-smooth);
+}
+
+.project-strip__media img {
+  /* Blur an oversized image, then crop it to keep opaque, even edges. */
+  position: absolute;
+  inset: -18px;
+  width: calc(100% + 36px);
+  height: calc(100% + 36px);
+  max-width: none;
   filter: blur(6px);
-  transition: transform 0.8s var(--transition-smooth), filter 0.8s var(--transition-smooth);
+  transition: filter 0.8s var(--transition-smooth);
 }
 
 .project-strip:hover .project-strip__media,
 .project-strip:focus-visible .project-strip__media {
   transform: scale(1);
+}
+
+.project-strip:hover .project-strip__media img,
+.project-strip:focus-visible .project-strip__media img {
   filter: blur(0);
 }
 
 @media (max-width: 1023px) {
   .portfolio-carousel {
     --carousel-height: 70vh;
-    perspective: 1200px;
+    perspective: 1000px;
   }
 
 }
@@ -176,7 +189,8 @@
 @media (prefers-reduced-motion: reduce) {
   .portfolio-carousel,
   .project-strip,
-  .project-strip__media {
+  .project-strip__media,
+  .project-strip__media img {
     transition-duration: 0.01ms;
   }
 }
