@@ -16,14 +16,34 @@ export default function ProjectCarousel({ hidden, onOpen, onIntent }: ProjectCar
   const target = useRef(0);
   const rotation = useRef(0);
   const dragged = useRef(false);
+  const hasEntered = useRef(false);
+  const entrance = useRef<{ from: number; to: number; startedAt: number | null } | null>(null);
 
   useEffect(() => {
     const element = viewport.current;
     const rotor = ring.current;
     element?.toggleAttribute("inert", hidden);
+    if (hidden) {
+      entrance.current = null;
+      target.current = rotation.current;
+    }
     if (!element || !rotor || hidden) return;
 
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    if (!hasEntered.current) {
+      hasEntered.current = true;
+      const destination = Math.random() * 360;
+      target.current = destination;
+      rotation.current = reducedMotion.matches ? destination : destination - 90;
+      entrance.current = reducedMotion.matches
+        ? null
+        : { from: rotation.current, to: destination, startedAt: null };
+    }
+    const stopEntrance = () => {
+      if (!entrance.current) return;
+      entrance.current = null;
+      target.current = rotation.current;
+    };
     let frame = 0;
     let previousTime = 0;
     const cards = Array.from(rotor.children) as HTMLElement[];
@@ -55,10 +75,22 @@ export default function ProjectCarousel({ hidden, onOpen, onIntent }: ProjectCar
     const animate = (time: number) => {
       const elapsed = previousTime ? Math.min(time - previousTime, 64) : 16;
       previousTime = time;
-      const difference = target.current - rotation.current;
-      rotation.current += reducedMotion.matches ? difference : difference * (1 - Math.exp(-elapsed / 100));
+      const arrival = entrance.current;
+      let entering = false;
+      if (arrival && !reducedMotion.matches) {
+        arrival.startedAt ??= time;
+        const progress = Math.min((time - arrival.startedAt) / 1600, 1);
+        const eased = 1 - Math.pow(1 - progress, 3);
+        rotation.current = arrival.from + (arrival.to - arrival.from) * eased;
+        entering = progress < 1;
+        if (!entering) entrance.current = null;
+      } else {
+        entrance.current = null;
+        const difference = target.current - rotation.current;
+        rotation.current += reducedMotion.matches ? difference : difference * (1 - Math.exp(-elapsed / 100));
+      }
       render();
-      if (Math.abs(target.current - rotation.current) > 0.01) {
+      if (entering || Math.abs(target.current - rotation.current) > 0.01) {
         frame = requestAnimationFrame(animate);
       } else {
         rotation.current = target.current;
@@ -85,6 +117,7 @@ export default function ProjectCarousel({ hidden, onOpen, onIntent }: ProjectCar
     const wheel = (event: WheelEvent) => {
       if (event.ctrlKey || event.metaKey) return;
       event.preventDefault();
+      stopEntrance();
       const delta = Math.abs(event.deltaX) > Math.abs(event.deltaY) ? event.deltaX : event.deltaY;
       const unit = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? element.clientHeight : 1;
       target.current -= Math.max(-240, Math.min(240, delta * unit)) * 0.12;
@@ -93,6 +126,7 @@ export default function ProjectCarousel({ hidden, onOpen, onIntent }: ProjectCar
     const down = (event: PointerEvent) => {
       if (event.button !== 0 || (event.target as HTMLElement).closest("header")) return;
       if (!event.isPrimary) return;
+      stopEntrance();
       // Stop inertia so the pressed card stays under the pointer until the click.
       target.current = rotation.current;
       pointer = {
@@ -133,6 +167,7 @@ export default function ProjectCarousel({ hidden, onOpen, onIntent }: ProjectCar
       dragged.current = false;
       if (!["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", "Home", "End"].includes(event.key)) return;
       event.preventDefault();
+      stopEntrance();
       if (event.key === "Home") target.current = 0;
       else if (event.key === "End") target.current = -(projects.length - 1) * step;
       else target.current += ["ArrowLeft", "ArrowUp"].includes(event.key) ? step : -step;
@@ -143,6 +178,7 @@ export default function ProjectCarousel({ hidden, onOpen, onIntent }: ProjectCar
       if (pointer) return;
       const card = (event.target as HTMLElement).closest<HTMLElement>("[data-carousel-index]");
       if (!card) return;
+      stopEntrance();
       const angle = -Number(card.dataset.carouselIndex) * step;
       target.current = angle + Math.round((target.current - angle) / 360) * 360;
       update();
