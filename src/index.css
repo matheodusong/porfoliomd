@@ -130,8 +130,56 @@
   height: var(--carousel-height);
   transform: translate(-50%, -50%);
   will-change: transform;
-  backface-visibility: hidden;
+  transform-style: preserve-3d;
+  backface-visibility: visible;
 }
+
+.portfolio-carousel__thickness {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 0;
+  height: 0;
+  transform: translate(-50%, -50%) scale(0.96);
+  transform-style: preserve-3d;
+  pointer-events: none;
+  transition: transform 0.8s var(--transition-smooth);
+}
+
+.portfolio-carousel__card:hover .portfolio-carousel__thickness,
+.portfolio-carousel__card:focus-within .portfolio-carousel__thickness {
+  transform: translate(-50%, -50%) scale(1);
+}
+
+.portfolio-carousel__edge {
+  position: absolute;
+  display: block;
+  background: #777;
+  backface-visibility: visible;
+}
+
+.portfolio-carousel__edge--left,
+.portfolio-carousel__edge--right {
+  top: 0;
+  width: 3px;
+  height: 100%;
+  transform: translateX(-50%) rotateY(90deg);
+}
+
+.portfolio-carousel__edge--left { left: 0; }
+.portfolio-carousel__edge--right { left: 100%; }
+
+.portfolio-carousel__edge--top,
+.portfolio-carousel__edge--bottom {
+  left: 0;
+  width: 100%;
+  height: 3px;
+  background: #aaa;
+  transform: translateY(-50%) rotateX(90deg);
+}
+
+.portfolio-carousel__edge--top { top: 0; }
+.portfolio-carousel__edge--bottom { top: 100%; }
 
 .portfolio-carousel--hidden {
   transform: scale(calc(var(--carousel-scale) * 0.95));
@@ -141,6 +189,7 @@
 
 .project-strip {
   contain: layout paint style;
+  transform: translateZ(1.5px);
 }
 
 .project-strip:focus-visible {
@@ -209,6 +258,7 @@
 
 @media (prefers-reduced-motion: reduce) {
   .portfolio-carousel,
+  .portfolio-carousel__thickness,
   .project-strip,
   .project-strip__media,
   .project-strip__media img {

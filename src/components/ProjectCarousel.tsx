@@ -73,6 +73,13 @@ export default function ProjectCarousel({ hidden, onOpen, onIntent }: ProjectCar
     const resize = () => {
       radiusX = element.clientWidth * 0.42;
       radiusZ = Math.min(element.clientWidth * 0.38, element.clientHeight * 0.46, 440);
+      cards.forEach((card) => {
+        const photo = card.querySelector<HTMLImageElement>(".project-strip__clear");
+        const thickness = card.querySelector<HTMLElement>(".portfolio-carousel__thickness");
+        if (!photo || !thickness) return;
+        thickness.style.width = `${photo.clientWidth}px`;
+        thickness.style.height = `${photo.clientHeight}px`;
+      });
       render();
     };
     const wheel = (event: WheelEvent) => {
@@ -141,6 +148,10 @@ export default function ProjectCarousel({ hidden, onOpen, onIntent }: ProjectCar
     update();
     const observer = new ResizeObserver(resize);
     observer.observe(element);
+    cards.forEach((card) => {
+      const photo = card.querySelector(".project-strip__clear");
+      if (photo) observer.observe(photo);
+    });
     window.addEventListener("wheel", wheel, { passive: false });
     element.addEventListener("pointerdown", down);
     window.addEventListener("pointermove", move);
@@ -185,6 +196,12 @@ export default function ProjectCarousel({ hidden, onOpen, onIntent }: ProjectCar
               data-carousel-index={index}
               className="portfolio-carousel__card"
             >
+              <div className="portfolio-carousel__thickness" aria-hidden="true">
+                <span className="portfolio-carousel__edge portfolio-carousel__edge--left" />
+                <span className="portfolio-carousel__edge portfolio-carousel__edge--right" />
+                <span className="portfolio-carousel__edge portfolio-carousel__edge--top" />
+                <span className="portfolio-carousel__edge portfolio-carousel__edge--bottom" />
+              </div>
               <ProjectStrip
                 title={project.title}
                 image={getProjectThumbnail(project.imageFolder)}
