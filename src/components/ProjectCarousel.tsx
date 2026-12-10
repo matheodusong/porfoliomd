@@ -166,6 +166,13 @@ export default function ProjectCarousel({ hidden, onOpen, onIntent }: ProjectCar
       aria-label="Design projects"
       aria-hidden={hidden}
     >
+      <svg width="0" height="0" aria-hidden="true" className="absolute pointer-events-none">
+        <defs>
+          <filter id="carousel-image-blur" x="0" y="0" width="100%" height="100%" colorInterpolationFilters="sRGB">
+            <feGaussianBlur stdDeviation="6" edgeMode="duplicate" />
+          </filter>
+        </defs>
+      </svg>
       <div className="portfolio-carousel__scene">
         <div ref={ring} className="portfolio-carousel__ring">
           {projects.map((project, index) => (

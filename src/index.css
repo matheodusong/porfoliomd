@@ -125,7 +125,7 @@
 
 .portfolio-carousel__card {
   position: absolute;
-  width: min(28vw, calc(var(--carousel-height) * 0.8));
+  width: min(28vw, calc(var(--carousel-height) * 2588 / 3883));
   height: var(--carousel-height);
   transform: translate(-50%, -50%);
   will-change: transform;
@@ -149,7 +149,7 @@
 
 .project-strip__media {
   position: relative;
-  aspect-ratio: 4 / 5;
+  aspect-ratio: 2588 / 3883;
   width: 90%;
   height: auto;
   overflow: hidden;
@@ -158,14 +158,25 @@
 }
 
 .project-strip__media img {
-  /* Blur an oversized image, then crop it to keep opaque, even edges. */
   position: absolute;
-  inset: -18px;
-  width: calc(100% + 36px);
-  height: calc(100% + 36px);
-  max-width: none;
-  filter: blur(6px);
-  transition: filter 0.8s var(--transition-smooth);
+  inset: 0;
+  margin: auto;
+  width: auto;
+  height: auto;
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+  transition: opacity 0.8s var(--transition-smooth);
+}
+
+.project-strip__blurred {
+  /* Repeat edge pixels for an even blur without enlarging or cropping the photo. */
+  filter: url(#carousel-image-blur);
+  opacity: 1;
+}
+
+.project-strip__clear {
+  opacity: 0;
 }
 
 .project-strip:hover .project-strip__media,
@@ -173,9 +184,14 @@
   transform: scale(1);
 }
 
-.project-strip:hover .project-strip__media img,
-.project-strip:focus-visible .project-strip__media img {
-  filter: blur(0);
+.project-strip:hover .project-strip__blurred,
+.project-strip:focus-visible .project-strip__blurred {
+  opacity: 0;
+}
+
+.project-strip:hover .project-strip__clear,
+.project-strip:focus-visible .project-strip__clear {
+  opacity: 1;
 }
 
 @media (max-width: 1023px) {
@@ -185,7 +201,7 @@
   }
 
   .portfolio-carousel__card {
-    width: min(42vw, calc(var(--carousel-height) * 0.8));
+    width: min(42vw, calc(var(--carousel-height) * 2588 / 3883));
   }
 }
 

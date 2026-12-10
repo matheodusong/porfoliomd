@@ -21,8 +21,17 @@ const ProjectStrip = memo(({ title, image, priority = false, onClick, onIntent }
       <div className="project-strip__media">
         <img
           src={image}
+          alt=""
+          aria-hidden="true"
+          className="project-strip__blurred"
+          loading={priority ? "eager" : "lazy"}
+          decoding="async"
+          draggable={false}
+        />
+        <img
+          src={image}
           alt={`${title} — industrial design project by Matheo Dusong`}
-          className="w-full h-full object-cover"
+          className="project-strip__clear"
           width={900}
           height={1200}
           loading={priority ? "eager" : "lazy"}
