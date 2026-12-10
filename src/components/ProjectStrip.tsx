@@ -1,10 +1,10 @@
-import { memo } from "react";
+import { memo, type MouseEvent } from "react";
 
 interface ProjectStripProps {
   title: string;
   image: string;
   priority?: boolean;
-  onClick: () => void;
+  onClick: (event: MouseEvent<HTMLButtonElement>) => void;
   onIntent?: () => void;
 }
 

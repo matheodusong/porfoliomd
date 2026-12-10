@@ -16,6 +16,7 @@ export default function ProjectCarousel({ hidden, onOpen, onIntent }: ProjectCar
   const target = useRef(0);
   const rotation = useRef(0);
   const dragged = useRef(false);
+  const tapOpened = useRef(false);
   const hasEntered = useRef(false);
   const entrance = useRef<{ from: number; to: number; startedAt: number | null } | null>(null);
 
@@ -34,7 +35,7 @@ export default function ProjectCarousel({ hidden, onOpen, onIntent }: ProjectCar
       hasEntered.current = true;
       const destination = Math.random() * 360;
       target.current = destination;
-      rotation.current = reducedMotion.matches ? destination : destination - 90;
+      rotation.current = reducedMotion.matches ? destination : destination + 90;
       entrance.current = reducedMotion.matches
         ? null
         : { from: rotation.current, to: destination, startedAt: null };
@@ -46,6 +47,7 @@ export default function ProjectCarousel({ hidden, onOpen, onIntent }: ProjectCar
     };
     let frame = 0;
     let previousTime = 0;
+    let velocity = 0;
     const cards = Array.from(rotor.children) as HTMLElement[];
     let radiusX = 0;
     let radiusZ = 0;
@@ -69,6 +71,9 @@ export default function ProjectCarousel({ hidden, onOpen, onIntent }: ProjectCar
       startY: number;
       lastX: number;
       lastY: number;
+      lastTime: number;
+      startedAt: number;
+      projectIndex: number | null;
       axis: "x" | "y" | null;
     } | null = null;
 
@@ -86,11 +91,18 @@ export default function ProjectCarousel({ hidden, onOpen, onIntent }: ProjectCar
         if (!entering) entrance.current = null;
       } else {
         entrance.current = null;
+        if (!pointer && !reducedMotion.matches && Math.abs(velocity) > 0.003) {
+          target.current += velocity * elapsed;
+          velocity *= Math.exp(-elapsed / 220);
+        } else if (!pointer || reducedMotion.matches) {
+          velocity = 0;
+        }
         const difference = target.current - rotation.current;
-        rotation.current += reducedMotion.matches ? difference : difference * (1 - Math.exp(-elapsed / 100));
+        const smoothing = pointer ? 70 : 170;
+        rotation.current += reducedMotion.matches ? difference : difference * (1 - Math.exp(-elapsed / smoothing));
       }
       render();
-      if (entering || Math.abs(target.current - rotation.current) > 0.01) {
+      if (entering || (!pointer && Math.abs(velocity) > 0.003) || Math.abs(target.current - rotation.current) > 0.01) {
         frame = requestAnimationFrame(animate);
       } else {
         rotation.current = target.current;
@@ -118,6 +130,7 @@ export default function ProjectCarousel({ hidden, onOpen, onIntent }: ProjectCar
       if (event.ctrlKey || event.metaKey) return;
       event.preventDefault();
       stopEntrance();
+      velocity = 0;
       const delta = Math.abs(event.deltaX) > Math.abs(event.deltaY) ? event.deltaX : event.deltaY;
       const unit = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? element.clientHeight : 1;
       target.current -= Math.max(-240, Math.min(240, delta * unit)) * 0.12;
@@ -127,14 +140,20 @@ export default function ProjectCarousel({ hidden, onOpen, onIntent }: ProjectCar
       if (event.button !== 0 || (event.target as HTMLElement).closest("header")) return;
       if (!event.isPrimary) return;
       stopEntrance();
+      velocity = 0;
+      tapOpened.current = false;
       // Stop inertia so the pressed card stays under the pointer until the click.
       target.current = rotation.current;
+      const card = (event.target as HTMLElement).closest<HTMLElement>("[data-carousel-index]");
       pointer = {
         id: event.pointerId,
         startX: event.clientX,
         startY: event.clientY,
         lastX: event.clientX,
         lastY: event.clientY,
+        lastTime: event.timeStamp,
+        startedAt: event.timeStamp,
+        projectIndex: card ? Number(card.dataset.carouselIndex) : null,
         axis: null,
       };
       dragged.current = false;
@@ -143,7 +162,8 @@ export default function ProjectCarousel({ hidden, onOpen, onIntent }: ProjectCar
       if (!pointer || event.pointerId !== pointer.id) return;
       const dx = event.clientX - pointer.startX;
       const dy = event.clientY - pointer.startY;
-      if (!pointer.axis && Math.hypot(dx, dy) > 6) {
+      const threshold = event.pointerType === "touch" ? 10 : 6;
+      if (!pointer.axis && Math.hypot(dx, dy) > threshold) {
         pointer.axis = Math.abs(dx) >= Math.abs(dy) ? "x" : "y";
         dragged.current = true;
         element.setPointerCapture(event.pointerId);
@@ -152,22 +172,41 @@ export default function ProjectCarousel({ hidden, onOpen, onIntent }: ProjectCar
         const delta = pointer.axis === "x"
           ? event.clientX - pointer.lastX
           : event.clientY - pointer.lastY;
-        target.current += delta * 0.22;
+        const degrees = delta * 0.22;
+        const elapsed = Math.max(8, event.timeStamp - pointer.lastTime);
+        velocity = Math.max(-0.2, Math.min(0.2, velocity * 0.65 + (degrees / elapsed) * 0.35));
+        target.current += degrees;
         update();
       }
       pointer.lastX = event.clientX;
       pointer.lastY = event.clientY;
+      pointer.lastTime = event.timeStamp;
     };
     const up = (event: PointerEvent) => {
       if (!pointer || event.pointerId !== pointer.id) return;
+      const gesture = pointer;
+      const cancelled = event.type === "pointercancel";
+      const touchTap = !cancelled && event.pointerType !== "mouse" && !dragged.current
+        && event.timeStamp - gesture.startedAt < 600 && gesture.projectIndex !== null;
+      if (cancelled || !dragged.current || event.timeStamp - gesture.lastTime > 80 || reducedMotion.matches) velocity = 0;
       if (element.hasPointerCapture(pointer.id)) element.releasePointerCapture(pointer.id);
       pointer = null;
+      if (touchTap) {
+        // Open on touch release; mobile browsers may consume the first native click as hover.
+        event.preventDefault();
+        tapOpened.current = true;
+        const project = projects[gesture.projectIndex as number];
+        if (project) onOpen(project);
+      } else if (!cancelled && dragged.current) {
+        update();
+      }
     };
     const keyboard = (event: KeyboardEvent) => {
       dragged.current = false;
       if (!["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", "Home", "End"].includes(event.key)) return;
       event.preventDefault();
       stopEntrance();
+      velocity = 0;
       if (event.key === "Home") target.current = 0;
       else if (event.key === "End") target.current = -(projects.length - 1) * step;
       else target.current += ["ArrowLeft", "ArrowUp"].includes(event.key) ? step : -step;
@@ -175,10 +214,11 @@ export default function ProjectCarousel({ hidden, onOpen, onIntent }: ProjectCar
     };
     const focus = (event: FocusEvent) => {
       // Pointer focus must not move a card before its click is delivered.
-      if (pointer) return;
+      if (pointer || !(event.target as HTMLElement).matches(":focus-visible")) return;
       const card = (event.target as HTMLElement).closest<HTMLElement>("[data-carousel-index]");
       if (!card) return;
       stopEntrance();
+      velocity = 0;
       const angle = -Number(card.dataset.carouselIndex) * step;
       target.current = angle + Math.round((target.current - angle) / 360) * 360;
       update();
@@ -210,7 +250,7 @@ export default function ProjectCarousel({ hidden, onOpen, onIntent }: ProjectCar
       element.removeEventListener("keydown", keyboard);
       element.removeEventListener("focusin", focus);
     };
-  }, [hidden]);
+  }, [hidden, onOpen]);
 
   return (
     <div
@@ -249,8 +289,9 @@ export default function ProjectCarousel({ hidden, onOpen, onIntent }: ProjectCar
                 title={project.title}
                 image={getProjectThumbnail(project.imageFolder)}
                 priority={index === 0 || index === 1 || index === projects.length - 1}
-                onClick={() => {
-                  if (!dragged.current) onOpen(project);
+                onClick={(event) => {
+                  if (!dragged.current && (!tapOpened.current || event.detail === 0)) onOpen(project);
+                  tapOpened.current = false;
                   dragged.current = false;
                 }}
                 onIntent={onIntent}
