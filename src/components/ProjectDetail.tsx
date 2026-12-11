@@ -144,15 +144,6 @@ const ProjectDetail = ({ project, isOpen, onClose }: ProjectDetailProps) => {
             transition={{ duration: 0.25 }}
             onClick={() => setLightboxIndex(null)}
           >
-            <svg width="0" height="0" className="absolute pointer-events-none" aria-hidden="true">
-              <defs>
-                <linearGradient id="lightbox-glass-icon" x1="0" y1="0" x2="1" y2="1">
-                  <stop offset="0%" stopColor="#e2e5e9" />
-                  <stop offset="45%" stopColor="#c6cbd2" />
-                  <stop offset="100%" stopColor="#969eaa" />
-                </linearGradient>
-              </defs>
-            </svg>
             {/* Close */}
             <button
               type="button"

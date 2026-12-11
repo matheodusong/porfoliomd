@@ -292,14 +292,10 @@
 }
 
 .lightbox-control svg {
-  stroke: url(#lightbox-glass-icon);
+  stroke: #808080;
   stroke-width: 2.75;
-  filter: drop-shadow(0 1px 1px rgb(22 28 36 / 75%)) drop-shadow(0 -0.5px 0 rgb(255 255 255 / 85%));
-  transition: filter 0.2s ease;
-}
-
-.lightbox-control:hover svg {
-  filter: drop-shadow(0 1px 1.5px rgb(22 28 36 / 85%)) drop-shadow(0 -0.5px 0 rgb(255 255 255 / 95%));
+  opacity: 0.6;
+  filter: none;
 }
 
 .lightbox-control:focus-visible {
