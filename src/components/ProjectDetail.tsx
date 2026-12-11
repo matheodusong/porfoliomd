@@ -155,7 +155,8 @@ const ProjectDetail = ({ project, isOpen, onClose }: ProjectDetailProps) => {
 
             {/* Prev */}
             <button
-              className="absolute left-4 md:left-8 p-2 text-foreground/40 hover:text-foreground transition-colors"
+              type="button"
+              className="lightbox-nav absolute left-3 md:left-8"
               onClick={(e) => { e.stopPropagation(); setLightboxIndex((lightboxIndex + count - 1) % count); }}
               aria-label="Previous image"
             >
@@ -177,7 +178,8 @@ const ProjectDetail = ({ project, isOpen, onClose }: ProjectDetailProps) => {
 
             {/* Next */}
             <button
-              className="absolute right-4 md:right-8 p-2 text-foreground/40 hover:text-foreground transition-colors"
+              type="button"
+              className="lightbox-nav absolute right-3 md:right-8"
               onClick={(e) => { e.stopPropagation(); setLightboxIndex((lightboxIndex + 1) % count); }}
               aria-label="Next image"
             >
