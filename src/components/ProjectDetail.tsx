@@ -144,23 +144,33 @@ const ProjectDetail = ({ project, isOpen, onClose }: ProjectDetailProps) => {
             transition={{ duration: 0.25 }}
             onClick={() => setLightboxIndex(null)}
           >
+            <svg width="0" height="0" className="absolute pointer-events-none" aria-hidden="true">
+              <defs>
+                <linearGradient id="lightbox-glass-icon" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0%" stopColor="#e2e5e9" />
+                  <stop offset="45%" stopColor="#c6cbd2" />
+                  <stop offset="100%" stopColor="#969eaa" />
+                </linearGradient>
+              </defs>
+            </svg>
             {/* Close */}
             <button
-              className="absolute top-20 right-6 p-2 text-foreground/60 hover:text-foreground transition-colors"
+              type="button"
+              className="lightbox-control absolute top-20 right-3 md:right-6"
               onClick={() => setLightboxIndex(null)}
               aria-label="Close"
             >
-              <X size={24} />
+              <X size={26} />
             </button>
 
             {/* Prev */}
             <button
               type="button"
-              className="lightbox-nav absolute left-3 md:left-8"
+              className="lightbox-control lightbox-nav absolute left-3 md:left-8"
               onClick={(e) => { e.stopPropagation(); setLightboxIndex((lightboxIndex + count - 1) % count); }}
               aria-label="Previous image"
             >
-              <ChevronLeft size={32} />
+              <ChevronLeft size={30} />
             </button>
 
             {/* Image */}
@@ -179,11 +189,11 @@ const ProjectDetail = ({ project, isOpen, onClose }: ProjectDetailProps) => {
             {/* Next */}
             <button
               type="button"
-              className="lightbox-nav absolute right-3 md:right-8"
+              className="lightbox-control lightbox-nav absolute right-3 md:right-8"
               onClick={(e) => { e.stopPropagation(); setLightboxIndex((lightboxIndex + 1) % count); }}
               aria-label="Next image"
             >
-              <ChevronRight size={32} />
+              <ChevronRight size={30} />
             </button>
 
             {/* Dots */}
