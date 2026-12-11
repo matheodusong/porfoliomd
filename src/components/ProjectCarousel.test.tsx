@@ -25,7 +25,8 @@ function touch(target: Element, type: string, x = 100) {
     isPrimary: { value: true },
     timeStamp: { value: time },
   });
-  fireEvent(target, event);
+  const surface = target.matches("button") ? target.querySelector("img") ?? target : target;
+  fireEvent(surface, event);
 }
 
 beforeEach(() => {
@@ -53,6 +54,15 @@ afterEach(() => {
 });
 
 describe("carousel gestures", () => {
+  it("does not open a project when touching empty space around its photo", () => {
+    const onOpen = vi.fn();
+    const { container } = render(<ProjectCarousel hidden={false} onOpen={onOpen} onIntent={() => {}} />);
+    const emptyCard = container.querySelector(".portfolio-carousel__card")!;
+    touch(emptyCard, "pointerdown");
+    touch(emptyCard, "pointerup");
+    expect(onOpen).not.toHaveBeenCalled();
+  });
+
   it("opens a project on the first touch release and ignores the compatibility click", () => {
     const onOpen = vi.fn();
     render(<ProjectCarousel hidden={false} onOpen={onOpen} onIntent={() => {}} />);

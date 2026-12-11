@@ -144,7 +144,8 @@ export default function ProjectCarousel({ hidden, onOpen, onIntent }: ProjectCar
       tapOpened.current = false;
       // Stop inertia so the pressed card stays under the pointer until the click.
       target.current = rotation.current;
-      const card = (event.target as HTMLElement).closest<HTMLElement>("[data-carousel-index]");
+      const photo = (event.target as HTMLElement).closest(".project-strip__media img");
+      const card = photo?.closest<HTMLElement>("[data-carousel-index]");
       pointer = {
         id: event.pointerId,
         startX: event.clientX,

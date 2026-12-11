@@ -5,9 +5,10 @@ interface OverlayPageProps {
   isOpen: boolean;
   onClose: () => void;
   children: React.ReactNode;
+  extendedCloseScroll?: boolean;
 }
 
-const OverlayPage = ({ isOpen, onClose, children }: OverlayPageProps) => {
+const OverlayPage = ({ isOpen, onClose, children, extendedCloseScroll = false }: OverlayPageProps) => {
   const scrollRef = useRef<HTMLDivElement>(null);
 
   const handleScroll = useCallback(() => {
@@ -39,7 +40,7 @@ const OverlayPage = ({ isOpen, onClose, children }: OverlayPageProps) => {
           onScroll={handleScroll}
         >
           {children}
-          <div className="h-[80vh] flex flex-col items-center justify-start pt-[15vh]">
+          <div className={`${extendedCloseScroll ? "h-[140svh]" : "h-[80vh]"} flex flex-col items-center justify-start pt-[15vh]`}>
             <p className="spec-label opacity-30 tracking-[0.5em]">Scroll to close</p>
             <div className="h-32 w-px bg-border mt-6" />
           </div>

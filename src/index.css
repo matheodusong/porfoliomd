@@ -133,6 +133,7 @@
   will-change: transform;
   transform-style: preserve-3d;
   backface-visibility: visible;
+  pointer-events: none;
 }
 
 .portfolio-carousel__thickness {
@@ -147,8 +148,7 @@
   transition: transform 0.8s var(--transition-smooth);
 }
 
-.portfolio-carousel__card:hover .portfolio-carousel__thickness,
-.portfolio-carousel__card:focus-within .portfolio-carousel__thickness {
+.portfolio-carousel__card:has(.project-strip:focus-visible) .portfolio-carousel__thickness {
   transform: translate(-50%, -50%) scale(1);
 }
 
@@ -191,6 +191,7 @@
 .project-strip {
   contain: layout paint style;
   transform: translateZ(0.5px);
+  pointer-events: none;
 }
 
 .project-strip:focus-visible {
@@ -217,6 +218,7 @@
   max-width: 100%;
   max-height: 100%;
   object-fit: contain;
+  pointer-events: auto;
   clip-path: inset(0 round var(--photo-corner-radius));
   transition: opacity 0.8s var(--transition-smooth);
 }
@@ -231,19 +233,34 @@
   opacity: 0;
 }
 
-.project-strip:hover .project-strip__media,
 .project-strip:focus-visible .project-strip__media {
   transform: scale(1);
 }
 
-.project-strip:hover .project-strip__blurred,
 .project-strip:focus-visible .project-strip__blurred {
   opacity: 0;
 }
 
-.project-strip:hover .project-strip__clear,
 .project-strip:focus-visible .project-strip__clear {
   opacity: 1;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .portfolio-carousel__card:hover .portfolio-carousel__thickness {
+    transform: translate(-50%, -50%) scale(1);
+  }
+
+  .project-strip:hover .project-strip__media {
+    transform: scale(1);
+  }
+
+  .project-strip:hover .project-strip__blurred {
+    opacity: 0;
+  }
+
+  .project-strip:hover .project-strip__clear {
+    opacity: 1;
+  }
 }
 
 @media (max-width: 1023px) {
