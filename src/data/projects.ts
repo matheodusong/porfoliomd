@@ -24,7 +24,9 @@ export interface ProjectData {
 
 /** Helper: returns the path for a project image by index (1-based). */
 export const getProjectImage = (folder: string, index: number) =>
-  `/images/${folder}/image-${index}.webp`;
+  folder === "alumine" && index === 2
+    ? "/images/alumine/image-2.webp?v=bleu-harmonise"
+    : `/images/${folder}/image-${index}.webp`;
 
 /** Lightweight image used by the homepage carousel. */
 export const getProjectThumbnail = (folder: string) =>
