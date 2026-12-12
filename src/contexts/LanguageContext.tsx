@@ -25,12 +25,13 @@ const dict: Dict = {
   },
   formation: { fr: "Formation", en: "Education" },
   contact: { fr: "Contact", en: "Contact" },
-  eduIbcp: { fr: "- IBCP, Lisbonne", en: "- IBCP, Lisbon" },
-  eduMeuron: { fr: "- Académie de Meuron, Neuchâtel", en: "- Académie de Meuron, Neuchâtel" },
-  eduEcal: { fr: "- ECAL bachelor design industriel, Lausanne", en: "- ECAL bachelor of industrial design, Lausanne" },
-  eduMas: {
-    fr: "- ECAL MAS Design for Luxury & Craftsmanship, Lausanne - en cours",
-    en: "- ECAL MAS Design for Luxury & Craftsmanship, Lausanne - ongoing",
+  educationBachelor: {
+    fr: "J’ai obtenu mon Bachelor en design industriel à l’ECAL.",
+    en: "I received my Bachelor’s degree in Industrial Design from ECAL.",
+  },
+  educationCurrent: {
+    fr: "J’y suis actuellement le",
+    en: "I am currently enrolled in its",
   },
 };
 

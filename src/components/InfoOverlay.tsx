@@ -30,21 +30,17 @@ const InfoOverlay = ({ isOpen, onClose }: InfoOverlayProps) => {
           </section>
           <section aria-labelledby="info-education">
             <h2 id="info-education" className="font-normal mb-4">{t("formation")}</h2>
-            <ul className="space-y-2">
-              <li>
+            <p className="text-rag">
+              {t("educationBachelor")} {t("educationCurrent")}{" "}
                 <a
                   href="https://ecal.ch/en/courses-and-research/mas/luxe/"
                   target="_blank"
                   rel="noopener noreferrer"
                   className="hover:text-muted-foreground transition-colors"
                 >
-                  {t("eduMas")} ↗
-                </a>
-              </li>
-              <li>{t("eduEcal")}</li>
-              <li>{t("eduMeuron")}</li>
-              <li>{t("eduIbcp")}</li>
-            </ul>
+                  MAS Design for Luxury &amp; Craftsmanship ↗
+                </a>.
+            </p>
           </section>
         </div>
         <div className="flex items-baseline justify-between gap-x-1 sm:gap-x-6 whitespace-nowrap">
