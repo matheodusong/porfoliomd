@@ -10,7 +10,7 @@ interface InfoOverlayProps {
 const InfoOverlay = ({ isOpen, onClose }: InfoOverlayProps) => {
   const { t } = useLanguage();
   return (
-    <OverlayPage isOpen={isOpen} onClose={onClose} closeHintAfterContentOnMobile>
+    <OverlayPage isOpen={isOpen} onClose={onClose} closeHintAfterContent>
       <SEOHead
         title="Info / Contact"
         description="Swiss based designer - get in touch with Matheo Dusong."
