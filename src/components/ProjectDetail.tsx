@@ -45,7 +45,7 @@ const ProjectDetail = ({ project, isOpen, onClose }: ProjectDetailProps) => {
 
   const images = Array.from({ length: count }, (_, i) => ({
     src: getProjectImage(project.imageFolder, i + 1),
-    alt: i === 0 ? `${project.title} — ${subtitle} by Matheo Dusong` : `${project.title} detail view ${i}`,
+    alt: i === 0 ? `${project.title} - ${subtitle} by Matheo Dusong` : `${project.title} detail view ${i}`,
   }));
 
   const videoCount = project.videoCount ?? 0;
@@ -56,7 +56,7 @@ const ProjectDetail = ({ project, isOpen, onClose }: ProjectDetailProps) => {
   return (
     <OverlayPage isOpen={isOpen} onClose={onClose} extendedCloseScroll>
       <SEOHead
-        title={`${project.title} — ${subtitle}`}
+        title={`${project.title} - ${subtitle}`}
         description={description}
         path={`/project/${project.slug}`}
         type="article"
@@ -102,22 +102,22 @@ const ProjectDetail = ({ project, isOpen, onClose }: ProjectDetailProps) => {
 
           {/* Sidebar */}
           <aside className="lg:col-span-3 flex flex-col justify-start lg:h-full py-8 lg:py-[190px]">
-            <h1 className="text-3xl md:text-4xl lg:text-5xl font-light tracking-tighter uppercase leading-none text-foreground">
+            <h1 className="font-normal uppercase leading-relaxed text-foreground">
               {project.title}
             </h1>
-            <div className="text-secondary-foreground text-sm leading-relaxed space-y-6 mt-6">
+            <div className="text-secondary-foreground leading-relaxed space-y-6 mt-6">
               <section aria-labelledby={`project-${project.slug}-about`}>
                 <h2 id={`project-${project.slug}-about`} className="spec-label mb-2">
                   {lang === "en" ? "About" : "À propos"}
                 </h2>
-                <p>{objective}</p>
+                <p className="text-rag">{objective}</p>
               </section>
               {materiality && (
               <section aria-labelledby={`project-${project.slug}-materials`}>
                 <h2 id={`project-${project.slug}-materials`} className="spec-label mb-2">
                   {lang === "en" ? "Materials & year" : "Matériaux & année"}
                 </h2>
-                <p>{materiality}</p>
+                <p className="text-rag">{materiality}</p>
               </section>
               )}
               {credits && (
@@ -125,7 +125,7 @@ const ProjectDetail = ({ project, isOpen, onClose }: ProjectDetailProps) => {
                   <h2 id={`project-${project.slug}-credits`} className="spec-label mb-2">
                     {lang === "en" ? "Credits" : "Crédits"}
                   </h2>
-                  <p>{credits}</p>
+                  <p className="text-rag">{credits}</p>
                 </section>
               )}
             </div>

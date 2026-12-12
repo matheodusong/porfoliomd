@@ -32,7 +32,7 @@ const JsonLd = () => {
     },
     alumniOf: {
       "@type": "CollegeOrUniversity",
-      name: "ECAL — École cantonale d'art de Lausanne",
+      name: "ECAL - École cantonale d'art de Lausanne",
       url: "https://ecal.ch",
     },
     sameAs: [
@@ -56,7 +56,7 @@ const JsonLd = () => {
     "@type": "WebSite",
     "@id": WEBSITE_ID,
     url: SITE_URL,
-    name: "MD — Matheo Dusong",
+    name: "MD - Matheo Dusong",
     alternateName: ["Matheo Dusong Portfolio", "Mathéo Dusong Portfolio"],
     inLanguage: ["fr-CH", "en"],
     author: { "@id": PERSON_ID },
@@ -65,7 +65,7 @@ const JsonLd = () => {
   const portfolioSchema = {
     "@context": "https://schema.org",
     "@type": "CollectionPage",
-    name: "Matheo Dusong — Industrial Design Portfolio",
+    name: "Matheo Dusong - Industrial Design Portfolio",
     description:
       "Official portfolio of Matheo Dusong (MD), a Swiss industrial designer focusing on technical precision and material-driven aesthetics.",
     url: SITE_URL,

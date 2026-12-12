@@ -30,7 +30,7 @@ const ProjectStrip = memo(({ title, image, priority = false, onClick, onIntent }
         />
         <img
           src={image}
-          alt={`${title} — industrial design project by Matheo Dusong`}
+          alt={`${title} - industrial design project by Matheo Dusong`}
           className="project-strip__clear"
           width={900}
           height={1200}

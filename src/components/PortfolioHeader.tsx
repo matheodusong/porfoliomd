@@ -12,11 +12,11 @@ const PortfolioHeader = ({ onOpenInfo, onLogoClick, onPrefetchInfo, isHome }: Po
   const brand = (
     <button
       type="button"
-      className="block text-[10px] md:text-xs tracking-[0.3em] font-medium uppercase text-foreground"
+      className="block tracking-[0.3em] font-normal uppercase text-foreground"
       onClick={onLogoClick}
-      aria-label="MD — Matheo Dusong, accueil"
+      aria-label="MD - Matheo Dusong, accueil"
     >
-      MD — Matheo Dusong
+      MD - Matheo Dusong
     </button>
   );
 

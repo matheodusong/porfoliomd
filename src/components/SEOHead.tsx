@@ -15,12 +15,12 @@ const DEFAULTS = {
   fr: {
     title: "Matheo Dusong (MD) | Designer industriel suisse",
     description:
-      "Site officiel et portfolio de Matheo Dusong (MD), designer industriel suisse — objets techniques, mobilier, bijoux et recherche matérielle.",
+      "Site officiel et portfolio de Matheo Dusong (MD), designer industriel suisse - objets techniques, mobilier, bijoux et recherche matérielle.",
   },
   en: {
     title: "Matheo Dusong (MD) | Swiss Industrial Designer",
     description:
-      "Official website and portfolio of Matheo Dusong (MD), Swiss industrial designer — technical objects, furniture, jewellery and material research.",
+      "Official website and portfolio of Matheo Dusong (MD), Swiss industrial designer - technical objects, furniture, jewellery and material research.",
   },
 } as const;
 
@@ -42,7 +42,7 @@ const SEOHead = ({
 }: SEOHeadProps) => {
   const { lang } = useLanguage();
   const defaults = DEFAULTS[lang];
-  const fullTitle = title ? `${title} — Matheo Dusong` : defaults.title;
+  const fullTitle = title ? `${title} - Matheo Dusong` : defaults.title;
   const desc = description ?? defaults.description;
   const url = `${SITE_URL}${path}`;
   const socialImage = new URL(image ?? "/og-image.jpg", SITE_URL).toString();
@@ -64,18 +64,18 @@ const SEOHead = ({
       <meta property="og:description" content={desc} />
       <meta property="og:url" content={url} />
       <meta property="og:type" content={type} />
-      <meta property="og:site_name" content="MD — Matheo Dusong" />
+      <meta property="og:site_name" content="MD - Matheo Dusong" />
       <meta property="og:locale" content={ogLocale} />
       <meta property="og:locale:alternate" content={altLocale} />
       <meta property="og:image" content={socialImage} />
-      <meta property="og:image:alt" content={`${fullTitle} — portfolio image`} />
+      <meta property="og:image:alt" content={`${fullTitle} - portfolio image`} />
 
       {/* Twitter */}
       <meta name="twitter:card" content="summary_large_image" />
       <meta name="twitter:title" content={fullTitle} />
       <meta name="twitter:description" content={desc} />
       <meta name="twitter:image" content={socialImage} />
-      <meta name="twitter:image:alt" content={`${fullTitle} — portfolio image`} />
+      <meta name="twitter:image:alt" content={`${fullTitle} - portfolio image`} />
     </Helmet>
   );
 };

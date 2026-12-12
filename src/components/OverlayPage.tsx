@@ -31,7 +31,7 @@ const OverlayPage = ({ isOpen, onClose, children, extendedCloseScroll = false }:
       {isOpen && (
         <motion.div
           ref={scrollRef}
-          className="fixed inset-0 w-full h-screen z-[1000] overflow-y-auto overlay-scroll font-body"
+          className="fixed inset-0 w-full h-screen z-[1000] overflow-y-auto overlay-scroll"
           style={{ backgroundColor: "hsl(var(--surface-overlay))", willChange: "transform" }}
           initial={{ y: "100%" }}
           animate={{ y: "0%" }}
@@ -40,10 +40,13 @@ const OverlayPage = ({ isOpen, onClose, children, extendedCloseScroll = false }:
           onScroll={handleScroll}
         >
           {children}
-          <div className={`${extendedCloseScroll ? "h-[140svh]" : "h-[80vh]"} flex flex-col items-center justify-start pt-[15vh]`}>
-            <p className="spec-label opacity-30 tracking-[0.5em]">Scroll to close</p>
-            <div className="h-32 w-px bg-border mt-6" />
+          <div className="absolute top-[calc(100svh-4rem)] inset-x-0 z-10 flex flex-col items-center pointer-events-none" aria-hidden="true">
+            <p className="opacity-30">Scroll to close</p>
+            <svg className="mt-3 text-border" width="9" height="33" viewBox="0 0 9 33" fill="none">
+              <path d="M4.5 0V32M0.5 28L4.5 32L8.5 28" stroke="currentColor" />
+            </svg>
           </div>
+          <div className={extendedCloseScroll ? "h-[140svh]" : "h-[80vh]"} aria-hidden="true" />
         </motion.div>
       )}
     </AnimatePresence>

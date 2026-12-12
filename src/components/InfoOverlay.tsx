@@ -8,44 +8,46 @@ interface InfoOverlayProps {
 }
 
 const InfoOverlay = ({ isOpen, onClose }: InfoOverlayProps) => {
-  const { lang, t } = useLanguage();
-  const masUrl = lang === "fr"
-    ? "https://ecal.ch/fr/formations-recherche/mas/luxe/"
-    : "https://ecal.ch/en/courses-and-research/mas/luxe/";
-
+  const { t } = useLanguage();
   return (
     <OverlayPage isOpen={isOpen} onClose={onClose}>
       <SEOHead
         title="Info / Contact"
-        description="Matheo Dusong is a Swiss industrial designer based in Lausanne, working across objects, manufacturing processes, 3D and CGI."
+        description="Swiss based designer - get in touch with Matheo Dusong."
         path="/info"
       />
-      <section className="max-w-5xl mx-auto pt-28 md:pt-32 px-6 md:px-10 pb-12">
-        <p className="spec-label mb-4">{t("profile")}</p>
-        <div className="max-w-3xl text-sm md:text-[15px] font-light leading-[1.55] text-secondary-foreground mb-10 space-y-3">
-          {t("profileBio").split("\n\n").map((paragraph) => (
-            <p key={paragraph.slice(0, 40)}>{paragraph}</p>
-          ))}
+      <section className="max-w-4xl mx-auto pt-36 md:pt-48 px-6 md:px-10 font-normal leading-relaxed text-foreground">
+        {/* Future portrait: add a figure before this grid when the photo is available. */}
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-10 md:gap-8 mb-12">
+          <section aria-labelledby="info-profile">
+            <h1 id="info-profile" className="font-normal mb-4">{t("profile")}</h1>
+            <div className="space-y-5">
+              <p className="text-rag">{t("profileBackground")}</p>
+              <p className="text-rag">{t("profilePractice")}</p>
+              <p className="text-rag">{t("profileCgi")}</p>
+              <p className="text-rag">{t("profileInterests")}</p>
+            </div>
+          </section>
+          <section aria-labelledby="info-education">
+            <h2 id="info-education" className="font-normal mb-4">{t("formation")}</h2>
+            <ul className="space-y-2">
+              <li>
+                <a
+                  href="https://ecal.ch/en/courses-and-research/mas/luxe/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="hover:text-muted-foreground transition-colors"
+                >
+                  {t("eduMas")} ↗
+                </a>
+              </li>
+              <li>{t("eduEcal")}</li>
+              <li>{t("eduMeuron")}</li>
+              <li>{t("eduIbcp")}</li>
+            </ul>
+          </section>
         </div>
-        <div className="mb-10">
-          <p className="spec-label mb-4">{t("formation")}</p>
-          <ul className="text-lg md:text-xl lg:text-2xl font-light tracking-tighter text-foreground leading-tight space-y-2">
-            <li>
-              <a
-                href={masUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="hover:opacity-60 transition-opacity"
-              >
-                {t("eduMas")} ↗
-              </a>
-            </li>
-            <li>{t("eduEcal")}</li>
-            <li>{t("eduMeuron")}</li>
-            <li>{t("eduIbcp")}</li>
-          </ul>
-        </div>
-        <div className="flex flex-row items-start justify-between w-full gap-6">
+        <div className="grid grid-cols-1 md:grid-cols-2 items-start gap-6 md:gap-8">
           <a
             href="https://mail.google.com/mail/?view=cm&fs=1&to=matheo.dusong@gmail.com"
             target="_blank"
@@ -55,11 +57,11 @@ const InfoOverlay = ({ isOpen, onClose }: InfoOverlayProps) => {
               e.preventDefault();
               window.open("https://mail.google.com/mail/?view=cm&fs=1&to=matheo.dusong@gmail.com", "_blank", "noopener,noreferrer");
             }}
-            className="spec-label inline-block border-b border-foreground/40 pb-1 hover:border-foreground transition-colors"
+            className="justify-self-start font-normal inline-block hover:text-muted-foreground transition-colors"
           >
             matheo.dusong@gmail.com ↗
           </a>
-          <div className="flex flex-col items-end gap-3">
+          <div className="flex flex-col items-start gap-3">
             <a
               href="https://www.instagram.com/matheodusong/"
               target="_blank"
@@ -69,7 +71,7 @@ const InfoOverlay = ({ isOpen, onClose }: InfoOverlayProps) => {
                 e.preventDefault();
                 window.open("https://www.instagram.com/matheodusong/", "_blank", "noopener,noreferrer");
               }}
-              className="spec-label inline-block border-b border-foreground/40 pb-1 hover:border-foreground transition-colors"
+              className="inline-block hover:text-muted-foreground transition-colors"
             >
               Instagram ↗
             </a>
@@ -82,7 +84,7 @@ const InfoOverlay = ({ isOpen, onClose }: InfoOverlayProps) => {
                 e.preventDefault();
                 window.open("https://www.linkedin.com/in/math%C3%A9o-dusong-060a291b5/", "_blank", "noopener,noreferrer");
               }}
-              className="spec-label inline-block border-b border-foreground/40 pb-1 hover:border-foreground transition-colors"
+              className="inline-block hover:text-muted-foreground transition-colors"
             >
               LinkedIn ↗
             </a>

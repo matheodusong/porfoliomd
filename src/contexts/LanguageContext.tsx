@@ -7,19 +7,31 @@ type Dict = Record<string, { fr: string; en: string }>;
 const dict: Dict = {
   info: { fr: "Info / Contact", en: "Info / Contact" },
   profile: { fr: "Profil", en: "Profile" },
-  profileBio: {
-    fr: "Je suis né en Suisse et j’ai grandi entre la République dominicaine, la Suisse et le Portugal. En 2026, j’ai obtenu mon Bachelor en Design Industriel à l’ECAL. Je vis et travaille aujourd’hui à Lausanne.\n\nDans mon travail, je passe assez librement d’un type d’objet à un autre : bijoux, accessoires, objets électroniques, outils ou équipements liés au sport. J’aime explorer différents procédés de fabrication et travailler avec des matériaux variés.\n\nLa 3D et la CGI occupent une place importante dans mon travail, aussi bien dans le développement de mes projets que dans leur représentation et dans la construction de l’univers qui les entoure.\n\nEn dehors du design, je pratique depuis longtemps différents sports nautiques, et plus récemment le vélo de route. Ces univers font naturellement partie de mes références et de ce qui m’entoure.",
-    en: "I was born in Switzerland and grew up between the Dominican Republic, Switzerland and Portugal. In 2026, I received my Bachelor’s degree in Industrial Design from ECAL. I now live and work in Lausanne.\n\nIn my work, I move quite freely from one type of object to another: jewellery, accessories, electronic objects, tools and sports equipment. I enjoy exploring different manufacturing processes and working with a wide range of materials.\n\n3D and CGI play an important role in my work, both in the development and representation of my projects and in shaping the worlds around them.\n\nOutside design, I have long practised various watersports and, more recently, road cycling. These worlds naturally form part of my references and surroundings.",
+  profileBackground: {
+    fr: "Je suis né en Suisse et j’ai grandi entre la République dominicaine, la Suisse et le Portugal. En 2026, j’ai obtenu mon Bachelor en design industriel à l’ECAL. Je vis et travaille aujourd’hui à Lausanne.",
+    en: "I was born in Switzerland and grew up between the Dominican Republic, Switzerland and Portugal. In 2026, I received my Bachelor’s degree in Industrial Design from ECAL. I now live and work in Lausanne.",
+  },
+  profilePractice: {
+    fr: "Dans mon travail, je passe assez librement d’un type d’objet à un autre : bijoux, accessoires, objets électroniques, outils et équipements sportifs. J’aime explorer différents procédés de fabrication et travailler avec une grande variété de matériaux.",
+    en: "In my work, I move quite freely from one type of object to another: jewellery, accessories, electronic objects, tools and sports equipment. I enjoy exploring different manufacturing processes and working with a wide range of materials.",
+  },
+  profileCgi: {
+    fr: "La 3D et les images de synthèse occupent une place importante dans mon travail, tant dans le développement et la représentation de mes projets que dans la création des univers qui les entourent.",
+    en: "3D and CGI play an important role in my work, both in the development and representation of my projects and in shaping the worlds around them.",
+  },
+  profileInterests: {
+    fr: "En dehors du design, je pratique depuis longtemps différents sports nautiques et, plus récemment, le cyclisme sur route. Ces univers font naturellement partie de mes références et de mon environnement.",
+    en: "Outside design, I have long practised various watersports and, more recently, road cycling. These worlds naturally form part of my references and surroundings.",
   },
   formation: { fr: "Formation", en: "Education" },
   contact: { fr: "Contact", en: "Contact" },
+  eduIbcp: { fr: "- IBCP, Lisbonne", en: "- IBCP, Lisbon" },
+  eduMeuron: { fr: "- Académie de Meuron, Neuchâtel", en: "- Académie de Meuron, Neuchâtel" },
+  eduEcal: { fr: "- ECAL bachelor design industriel, Lausanne", en: "- ECAL bachelor of industrial design, Lausanne" },
   eduMas: {
     fr: "- ECAL MAS Design for Luxury & Craftsmanship, Lausanne - en cours",
     en: "- ECAL MAS Design for Luxury & Craftsmanship, Lausanne - ongoing",
   },
-  eduIbcp: { fr: "- IBCP, Lisbonne", en: "- IBCP, Lisbon" },
-  eduMeuron: { fr: "- Académie de Meuron, Neuchâtel", en: "- Académie de Meuron, Neuchâtel" },
-  eduEcal: { fr: "- ECAL bachelor design industriel, Lausanne", en: "- ECAL bachelor of industrial design, Lausanne" },
 };
 
 interface Ctx {
