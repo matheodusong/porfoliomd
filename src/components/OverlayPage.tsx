@@ -6,9 +6,10 @@ interface OverlayPageProps {
   onClose: () => void;
   children: React.ReactNode;
   extendedCloseScroll?: boolean;
+  closeHintAfterContentOnMobile?: boolean;
 }
 
-const OverlayPage = ({ isOpen, onClose, children, extendedCloseScroll = false }: OverlayPageProps) => {
+const OverlayPage = ({ isOpen, onClose, children, extendedCloseScroll = false, closeHintAfterContentOnMobile = false }: OverlayPageProps) => {
   const scrollRef = useRef<HTMLDivElement>(null);
 
   const handleScroll = useCallback(() => {
@@ -40,7 +41,7 @@ const OverlayPage = ({ isOpen, onClose, children, extendedCloseScroll = false }:
           onScroll={handleScroll}
         >
           {children}
-          <div className="absolute top-[calc(100svh-4rem)] inset-x-0 z-10 flex flex-col items-center pointer-events-none" aria-hidden="true">
+          <div className={`${closeHintAfterContentOnMobile ? "mt-12 md:mt-0 md:absolute md:top-[calc(100svh-4rem)]" : "absolute top-[calc(100svh-4rem)]"} inset-x-0 z-10 flex flex-col items-center pointer-events-none`} aria-hidden="true">
             <p className="opacity-30">Scroll to close</p>
             <svg className="mt-3 text-border" width="9" height="33" viewBox="0 0 9 33" fill="none">
               <path d="M4.5 0V32M0.5 28L4.5 32L8.5 28" stroke="currentColor" />
