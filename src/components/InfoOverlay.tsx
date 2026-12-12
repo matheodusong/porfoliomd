@@ -17,21 +17,13 @@ const InfoOverlay = ({ isOpen, onClose }: InfoOverlayProps) => {
         path="/info"
       />
       <section className="max-w-4xl mx-auto pt-36 md:pt-48 px-6 md:px-10 font-normal leading-relaxed text-foreground">
-        {/* Future portrait: add a figure before this grid when the photo is available. */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-10 md:gap-8 mb-12">
+        {/* Future portrait: add a figure alongside the profile when the photo is available. */}
+        <div className="mb-12">
           <section aria-labelledby="info-profile">
             <h1 id="info-profile" className="font-normal mb-4">{t("profile")}</h1>
             <div className="space-y-5">
-              <p className="text-rag">{t("profileBackground")}</p>
-              <p className="text-rag">{t("profilePractice")}</p>
-              <p className="text-rag">{t("profileCgi")}</p>
-              <p className="text-rag">{t("profileInterests")}</p>
-            </div>
-          </section>
-          <section aria-labelledby="info-education">
-            <h2 id="info-education" className="font-normal mb-4">{t("formation")}</h2>
-            <p className="text-rag">
-              {t("educationBachelor")} {t("educationCurrent")}{" "}
+              <p className="text-rag">
+                {t("profileBackground")}{" "}
                 <a
                   href="https://ecal.ch/en/courses-and-research/mas/luxe/"
                   target="_blank"
@@ -39,8 +31,12 @@ const InfoOverlay = ({ isOpen, onClose }: InfoOverlayProps) => {
                   className="hover:text-muted-foreground transition-colors"
                 >
                   MAS Design for Luxury &amp; Craftsmanship ↗
-                </a>.
-            </p>
+                </a>. {t("profileLocation")}
+              </p>
+              <p className="text-rag">{t("profilePractice")}</p>
+              <p className="text-rag">{t("profileCgi")}</p>
+              <p className="text-rag">{t("profileInterests")}</p>
+            </div>
           </section>
         </div>
         <div className="flex items-baseline justify-between gap-x-1 sm:gap-x-6 whitespace-nowrap">

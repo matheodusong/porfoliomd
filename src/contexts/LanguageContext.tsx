@@ -8,8 +8,12 @@ const dict: Dict = {
   info: { fr: "Info / Contact", en: "Info / Contact" },
   profile: { fr: "Profil", en: "Profile" },
   profileBackground: {
-    fr: "Je suis né en Suisse et j’ai grandi entre la République dominicaine, la Suisse et le Portugal. En 2026, j’ai obtenu mon Bachelor en design industriel à l’ECAL. Je vis et travaille aujourd’hui à Lausanne.",
-    en: "I was born in Switzerland and grew up between the Dominican Republic, Switzerland and Portugal. In 2026, I received my Bachelor’s degree in Industrial Design from ECAL in 2026. I now live and work in Lausanne.",
+    fr: "Je suis né en Suisse et j’ai grandi entre la République dominicaine, la Suisse et le Portugal. En 2026, j’ai obtenu mon Bachelor en design industriel à l’ECAL. J’y poursuis actuellement le",
+    en: "I was born in Switzerland and grew up between the Dominican Republic, Switzerland and Portugal. In 2026, I received my Bachelor’s degree in Industrial Design from ECAL. I am currently enrolled in its",
+  },
+  profileLocation: {
+    fr: "Je vis et travaille aujourd’hui à Lausanne.",
+    en: "I now live and work in Lausanne.",
   },
   profilePractice: {
     fr: "Dans mon travail, je passe assez librement d’un type d’objet à un autre : bijoux, accessoires, objets électroniques, outils et équipements sportifs. J’aime explorer différents procédés de fabrication et travailler avec une grande variété de matériaux.",
@@ -25,14 +29,6 @@ const dict: Dict = {
   },
   formation: { fr: "Formation", en: "Education" },
   contact: { fr: "Contact", en: "Contact" },
-  educationBachelor: {
-    fr: "J’ai obtenu mon Bachelor en design industriel à l’ECAL en 2026.",
-    en: "I received my Bachelor’s degree in Industrial Design from ECAL.",
-  },
-  educationCurrent: {
-    fr: "J’y suis actuellement le",
-    en: "I am currently enrolled in its",
-  },
 };
 
 interface Ctx {
