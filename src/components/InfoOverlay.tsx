@@ -47,7 +47,7 @@ const InfoOverlay = ({ isOpen, onClose }: InfoOverlayProps) => {
             </ul>
           </section>
         </div>
-        <div className="grid grid-cols-1 md:grid-cols-2 items-start gap-6 md:gap-8">
+        <div className="flex items-baseline justify-between gap-x-1 sm:gap-x-6 whitespace-nowrap">
           <a
             href="https://mail.google.com/mail/?view=cm&fs=1&to=matheo.dusong@gmail.com"
             target="_blank"
@@ -61,7 +61,6 @@ const InfoOverlay = ({ isOpen, onClose }: InfoOverlayProps) => {
           >
             matheo.dusong@gmail.com ↗
           </a>
-          <div className="flex flex-col items-start gap-3">
             <a
               href="https://www.instagram.com/matheodusong/"
               target="_blank"
@@ -88,7 +87,6 @@ const InfoOverlay = ({ isOpen, onClose }: InfoOverlayProps) => {
             >
               LinkedIn ↗
             </a>
-          </div>
         </div>
       </section>
     </OverlayPage>
