@@ -40,7 +40,8 @@ export const projects: ProjectData[] = [
     subtitle: "Ordinateur de bureau",
     description:
       "NEX-1 est un ordinateur de bureau conçu pour les télétravailleurs. Grâce à son écran enroulable, il se transforme d’un poste de travail complet en un objet discret lorsqu’il n’est pas utilisé, réduisant ainsi sa présence visuelle dans l’habitat.",
-    materiality: "",
+    materiality: "2026.",
+    materialityEn: "2026.",
     subtitleEn: "Desktop computer",
     descriptionEn:
       "NEX-1 is a desktop computer designed for remote workers. Its rollable display lets it transform from a complete workstation into a discreet object when not in use, reducing its visual presence in the home.",
