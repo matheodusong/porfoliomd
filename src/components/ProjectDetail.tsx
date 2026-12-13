@@ -65,11 +65,11 @@ const ProjectDetail = ({ project, isOpen, onClose }: ProjectDetailProps) => {
       <article className="max-w-[95vw] lg:max-w-none mx-auto pt-20 md:pt-24 lg:pt-48 px-4 lg:px-8 lg:h-[calc(100svh-6rem)] flex flex-col">
         <div className="flex flex-col lg:grid lg:grid-cols-12 gap-6 lg:gap-8 flex-1 min-h-0">
           {/* Images */}
-          <div className="project-gallery lg:col-span-9 grid grid-cols-3 lg:flex lg:flex-row items-center justify-center gap-2 lg:gap-3 min-h-0 lg:h-full">
+          <div className="project-gallery lg:col-span-9 grid grid-cols-3 lg:flex lg:flex-row items-center lg:items-start justify-center gap-2 lg:gap-3 min-h-0 lg:h-full">
             {images.map((img, i) => (
               <figure
                 key={i}
-                className="w-full lg:w-auto lg:h-full min-w-0 flex items-center justify-center cursor-zoom-in shrink"
+                className="w-full lg:w-auto lg:h-full min-w-0 flex items-center lg:items-start justify-center cursor-zoom-in shrink"
                 onClick={() => setLightboxIndex(i)}
               >
                 <img
@@ -85,7 +85,7 @@ const ProjectDetail = ({ project, isOpen, onClose }: ProjectDetailProps) => {
             {videos.map((v, i) => (
               <figure
                 key={`v-${i}`}
-                className="w-full lg:w-auto lg:h-full min-w-0 flex items-center justify-center shrink"
+                className="w-full lg:w-auto lg:h-full min-w-0 flex items-center lg:items-start justify-center shrink"
               >
                 <video
                   src={v.src}
@@ -137,7 +137,7 @@ const ProjectDetail = ({ project, isOpen, onClose }: ProjectDetailProps) => {
       <AnimatePresence>
         {lightboxIndex !== null && (
           <motion.div
-            className="fixed inset-0 z-[200] flex items-center justify-center bg-background/95 backdrop-blur-sm"
+            className="fixed inset-0 z-[200] flex items-center lg:items-start justify-center bg-background/95 backdrop-blur-sm"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
