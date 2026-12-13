@@ -310,6 +310,12 @@
   background: transparent;
 }
 
+.project-list__link:focus-visible,
+.project-view-toggle:focus-visible {
+  outline: 1px solid currentColor;
+  outline-offset: 4px;
+}
+
 .lightbox-nav {
   top: 50%;
   transform: translateY(-50%);
