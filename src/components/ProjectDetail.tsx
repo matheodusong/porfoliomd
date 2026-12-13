@@ -54,7 +54,7 @@ const ProjectDetail = ({ project, isOpen, onClose }: ProjectDetailProps) => {
   }));
 
   return (
-    <OverlayPage isOpen={isOpen} onClose={onClose} extendedCloseScroll>
+    <OverlayPage isOpen={isOpen} onClose={onClose} extendedCloseScroll closeHintAfterContentOnMobile={project.slug === "tcg5"}>
       <SEOHead
         title={`${project.title} - ${subtitle}`}
         description={description}
