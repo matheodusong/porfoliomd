@@ -16,7 +16,7 @@ const InfoOverlay = ({ isOpen, onClose }: InfoOverlayProps) => {
         description="Swiss based designer - get in touch with Matheo Dusong."
         path="/info"
       />
-      <section className="max-w-4xl mx-auto pt-36 md:pt-48 px-6 md:px-10 font-normal leading-relaxed text-foreground">
+      <section className="max-w-4xl mx-auto lg:mx-0 pt-36 md:pt-48 px-6 md:px-10 lg:px-8 font-normal leading-relaxed text-foreground">
         {/* Future portrait: add a figure alongside the profile when the photo is available. */}
         <div className="mb-12">
           <section aria-labelledby="info-profile">
