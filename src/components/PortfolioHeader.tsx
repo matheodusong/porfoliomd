@@ -5,9 +5,11 @@ interface PortfolioHeaderProps {
   onLogoClick: () => void;
   onPrefetchInfo?: () => void;
   isHome: boolean;
+  projectView: "carousel" | "list";
+  onToggleProjectView: () => void;
 }
 
-const PortfolioHeader = ({ onOpenInfo, onLogoClick, onPrefetchInfo, isHome }: PortfolioHeaderProps) => {
+const PortfolioHeader = ({ onOpenInfo, onLogoClick, onPrefetchInfo, isHome, projectView, onToggleProjectView }: PortfolioHeaderProps) => {
   const { lang, setLang, t } = useLanguage();
   const brand = (
     <button
@@ -21,11 +23,22 @@ const PortfolioHeader = ({ onOpenInfo, onLogoClick, onPrefetchInfo, isHome }: Po
   );
 
   return (
-    <header className="fixed top-0 left-0 w-full px-5 py-6 md:px-8 md:py-8 z-[2500] flex justify-between pointer-events-none">
+    <header className="fixed top-0 left-0 w-full px-5 py-6 md:px-8 md:py-8 z-[2500] flex flex-wrap justify-between gap-4 pointer-events-none">
       <div className="pointer-events-auto">
         {isHome ? <h1>{brand}</h1> : brand}
       </div>
-      <nav className="pointer-events-auto flex gap-6 md:gap-8">
+      <nav className="pointer-events-auto ml-auto flex gap-4 md:gap-8">
+        {isHome && (
+          <button
+            type="button"
+            onClick={onToggleProjectView}
+            className="nav-link project-view-toggle whitespace-nowrap"
+          >
+            {projectView === "carousel"
+              ? (lang === "fr" ? "Liste" : "List")
+              : (lang === "fr" ? "Carrousel 3D" : "3D carousel")}
+          </button>
+        )}
         <button
           onClick={onOpenInfo}
           onMouseEnter={onPrefetchInfo}

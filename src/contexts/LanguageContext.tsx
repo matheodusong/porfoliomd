@@ -5,7 +5,7 @@ export type Lang = "fr" | "en";
 type Dict = Record<string, { fr: string; en: string }>;
 
 const dict: Dict = {
-  info: { fr: "Info / Contact", en: "Info / Contact" },
+  info: { fr: "Info", en: "Info" },
   profile: { fr: "Profil", en: "Profile" },
   profileBackground: {
     fr: "Je suis né en Suisse et j’ai grandi entre la République dominicaine, la Suisse et le Portugal. En 2026, j’ai obtenu mon Bachelor en design industriel à l’ECAL. J’y poursuis actuellement le",

@@ -3,7 +3,6 @@ import { useNavigate, useParams, useLocation } from "react-router-dom";
 import PortfolioHeader from "@/components/PortfolioHeader";
 import ProjectCarousel from "@/components/ProjectCarousel";
 import ProjectList from "@/components/ProjectList";
-import { useLanguage } from "@/contexts/LanguageContext";
 import SEOHead from "@/components/SEOHead";
 import JsonLd from "@/components/JsonLd";
 import { getProjectBySlug, type ProjectData } from "@/data/projects";
@@ -17,7 +16,6 @@ const Index = () => {
   const navigate = useNavigate();
   const location = useLocation();
   const { slug } = useParams<{ slug: string }>();
-  const { lang } = useLanguage();
   const [projectView, setProjectView] = useState<"carousel" | "list">(() =>
     localStorage.getItem("project-view") === "list" ? "list" : "carousel"
   );
@@ -77,6 +75,8 @@ const Index = () => {
         onLogoClick={closeAll}
         onPrefetchInfo={loadInfoOverlay}
         isHome={location.pathname === "/"}
+        projectView={projectView}
+        onToggleProjectView={() => setProjectView((view) => view === "carousel" ? "list" : "carousel")}
       />
 
       {projectView === "carousel" ? (
@@ -84,32 +84,6 @@ const Index = () => {
       ) : (
         <div hidden={hasOverlay || location.pathname !== "/"}>
           <ProjectList onIntent={loadProjectDetail} />
-        </div>
-      )}
-
-      {location.pathname === "/" && (
-        <div
-          className="fixed bottom-6 left-5 md:bottom-8 md:left-8 z-20 flex items-center gap-4"
-          role="group"
-          aria-label={lang === "fr" ? "Affichage des projets" : "Project view"}
-        >
-          <button
-            type="button"
-            aria-pressed={projectView === "carousel"}
-            onClick={() => setProjectView("carousel")}
-            className={`project-view-toggle min-h-11 ${projectView === "carousel" ? "text-foreground" : "text-muted-foreground"}`}
-          >
-            {lang === "fr" ? "Carrousel 3D" : "3D carousel"}
-          </button>
-          <span className="text-muted-foreground" aria-hidden="true">/</span>
-          <button
-            type="button"
-            aria-pressed={projectView === "list"}
-            onClick={() => setProjectView("list")}
-            className={`project-view-toggle min-h-11 ${projectView === "list" ? "text-foreground" : "text-muted-foreground"}`}
-          >
-            {lang === "fr" ? "Liste" : "List"}
-          </button>
         </div>
       )}
 
