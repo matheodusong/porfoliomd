@@ -65,4 +65,10 @@
     <image:image><image:loc>https://matheo.dusong.ch/images/nex-1/image-1.webp</image:loc><image:title>NEX-1 — Matheo Dusong</image:title></image:image>
     <priority>0.8</priority>
   </url>
+  <url>
+    <loc>https://matheo.dusong.ch/project/tcg5</loc>
+    <lastmod>2026-12-13</lastmod>
+    <image:image><image:loc>https://matheo.dusong.ch/images/tcg5/image-1.jpg</image:loc><image:title>TCG5 - Matheo Dusong</image:title></image:image>
+    <priority>0.8</priority>
+  </url>
 </urlset>

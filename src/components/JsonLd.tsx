@@ -1,5 +1,5 @@
 import { Helmet } from "react-helmet-async";
-import { projects } from "@/data/projects";
+import { projects, getProjectImage } from "@/data/projects";
 
 const SITE_URL = "https://matheo.dusong.ch";
 const PERSON_ID = `${SITE_URL}/#matheo-dusong`;
@@ -77,7 +77,7 @@ const JsonLd = () => {
       name: p.title,
       description: p.description,
       url: `${SITE_URL}/project/${p.slug}`,
-      image: `${SITE_URL}/images/${p.imageFolder}/image-1.webp`,
+      image: `${SITE_URL}${getProjectImage(p.imageFolder, 1)}`,
       creator: { "@id": PERSON_ID },
     })),
   };

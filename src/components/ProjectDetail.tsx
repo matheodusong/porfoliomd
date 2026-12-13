@@ -65,7 +65,7 @@ const ProjectDetail = ({ project, isOpen, onClose }: ProjectDetailProps) => {
       <article className="max-w-[95vw] lg:max-w-none mx-auto pt-20 md:pt-24 lg:pt-48 px-4 lg:px-8 lg:h-[calc(100svh-6rem)] flex flex-col">
         <div className="flex flex-col lg:grid lg:grid-cols-12 gap-6 lg:gap-8 flex-1 min-h-0">
           {/* Images */}
-          <div className="project-gallery lg:col-span-9 grid grid-cols-3 lg:flex lg:flex-row items-center lg:items-start justify-center gap-2 lg:gap-3 min-h-0 lg:h-full">
+          <div className={`project-gallery lg:col-span-9 grid ${count === 4 ? "grid-cols-2" : "grid-cols-3"} lg:flex lg:flex-row items-center lg:items-start justify-center gap-2 lg:gap-3 min-h-0 lg:h-full`}>
             {images.map((img, i) => (
               <figure
                 key={i}

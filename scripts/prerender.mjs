@@ -21,8 +21,9 @@ const vite = await createServer({
 });
 
 let projects;
+let getProjectImage;
 try {
-  ({ projects } = await vite.ssrLoadModule("/src/data/projects.ts"));
+  ({ projects, getProjectImage } = await vite.ssrLoadModule("/src/data/projects.ts"));
 } finally {
   await vite.close();
 }
@@ -78,7 +79,7 @@ const projectSchema = (project) => ({
   description: project.description,
   url: `${SITE_URL}/project/${project.slug}`,
   image: Array.from({ length: project.imageCount ?? 3 }, (_, index) =>
-    `${SITE_URL}/images/${project.imageFolder}/image-${index + 1}.webp`,
+    `${absoluteUrl(getProjectImage(project.imageFolder, index + 1))}`,
   ),
   creator: { "@id": personSchema["@id"] },
   author: { "@id": personSchema["@id"] },
@@ -181,7 +182,7 @@ for (const project of projects) {
   await mkdir(projectDir, { recursive: true });
 
   const images = Array.from({ length: project.imageCount ?? 3 }, (_, index) =>
-    `<img src="/images/${project.imageFolder}/image-${index + 1}.webp" alt="${escapeHtml(project.title)} — vue ${index + 1}, projet de Matheo Dusong"${index > 0 ? ' loading="lazy"' : ""}>`,
+    `<img src="${getProjectImage(project.imageFolder, index + 1)}" alt="${escapeHtml(project.title)} — vue ${index + 1}, projet de Matheo Dusong"${index > 0 ? ' loading="lazy"' : ""}>`,
   ).join("");
   const content = shell(`${header}<main><article>
     <p class="meta">Projet ${String(project.number).padStart(2, "0")} · ${escapeHtml(project.subtitle)}</p>
@@ -197,13 +198,13 @@ for (const project of projects) {
     title: `${project.title} — ${project.subtitle} | Matheo Dusong`,
     description: project.description,
     path: `/project/${project.slug}`,
-    image: `/images/${project.imageFolder}/image-1.webp`,
+    image: getProjectImage(project.imageFolder, 1),
     type: "article",
     schema: { "@context": "https://schema.org", "@graph": [personSchema, projectSchema(project)] },
   })
     .replace(
       /<link rel="preload" as="image" type="image\/webp" href="[^"]*" fetchpriority="high"\s*\/>/i,
-      `<link rel="preload" as="image" type="image/webp" href="/images/${project.imageFolder}/image-1.webp" fetchpriority="high" />`,
+      `<link rel="preload" as="image" type="${project.imageFolder === "tcg5" ? "image/jpeg" : "image/webp"}" href="${getProjectImage(project.imageFolder, 1)}" fetchpriority="high" />`,
     )
     .replace('<div id="root"></div>', content);
   await writeFile(new URL("index.html", projectDir), html);
@@ -276,7 +277,7 @@ const portfolioData = {
     materiality: { fr: project.materiality, en: project.materialityEn ?? project.materiality },
     credits: project.credits ? { fr: project.credits, en: project.creditsEn ?? project.credits } : undefined,
     images: Array.from({ length: project.imageCount ?? 3 }, (_, index) =>
-      `${SITE_URL}/images/${project.imageFolder}/image-${index + 1}.webp`,
+      `${absoluteUrl(getProjectImage(project.imageFolder, index + 1))}`,
     ),
   })),
 };
