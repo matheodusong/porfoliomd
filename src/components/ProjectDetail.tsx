@@ -137,7 +137,7 @@ const ProjectDetail = ({ project, isOpen, onClose }: ProjectDetailProps) => {
       <AnimatePresence>
         {lightboxIndex !== null && (
           <motion.div
-            className="fixed inset-0 z-[200] flex items-center lg:items-start justify-center bg-background/95 backdrop-blur-sm"
+            className="fixed inset-0 z-[200] flex items-center justify-center bg-background/95 backdrop-blur-sm"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
