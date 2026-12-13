@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { X, ChevronLeft, ChevronRight } from "lucide-react";
 import OverlayPage from "./OverlayPage";
@@ -16,11 +16,18 @@ interface ProjectDetailProps {
 const ProjectDetail = ({ project, isOpen, onClose }: ProjectDetailProps) => {
   const { lang } = useLanguage();
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
+  const videoRefs = useRef<(HTMLVideoElement | null)[]>([]);
   const count = project?.imageCount ?? 3;
 
   // Reset lightbox when project changes
   useEffect(() => {
     setLightboxIndex(null);
+  }, [project?.slug, isOpen]);
+
+  useEffect(() => {
+    const pauseVideos = () => videoRefs.current.forEach((video) => video?.pause());
+    if (!isOpen) pauseVideos();
+    return pauseVideos;
   }, [project?.slug, isOpen]);
 
   // Keyboard navigation
@@ -49,12 +56,13 @@ const ProjectDetail = ({ project, isOpen, onClose }: ProjectDetailProps) => {
   }));
 
   const videoCount = project.videoCount ?? 0;
+  const hasControlledVideo = videoCount > 0 && project.videoPlayback === "controls";
   const videos = Array.from({ length: videoCount }, (_, i) => ({
     src: `/images/${project.imageFolder}/video-${i + 1}.mp4`,
   }));
 
   return (
-    <OverlayPage isOpen={isOpen} onClose={onClose} extendedCloseScroll closeHintAfterContentOnMobile={project.slug === "tcg5"}>
+    <OverlayPage isOpen={isOpen} onClose={onClose} extendedCloseScroll closeHintAfterContent={hasControlledVideo} closeHintAfterContentOnMobile={project.slug === "tcg5"}>
       <SEOHead
         title={`${project.title} - ${subtitle}`}
         description={description}
@@ -62,20 +70,20 @@ const ProjectDetail = ({ project, isOpen, onClose }: ProjectDetailProps) => {
         type="article"
         image={images[0].src}
       />
-      <article className="max-w-[95vw] lg:max-w-none mx-auto pt-20 md:pt-24 lg:pt-48 px-4 lg:px-8 lg:h-[calc(100svh-6rem)] flex flex-col">
+      <article className={`max-w-[95vw] lg:max-w-none mx-auto pt-20 md:pt-24 lg:pt-48 px-4 lg:px-8 ${hasControlledVideo ? "lg:min-h-[calc(100svh-6rem)]" : "lg:h-[calc(100svh-6rem)]"} flex flex-col`}>
         <div className="flex flex-col lg:grid lg:grid-cols-12 gap-6 lg:gap-8 flex-1 min-h-0">
           {/* Images */}
-          <div className={`project-gallery lg:col-span-9 grid ${count === 4 ? "grid-cols-2" : "grid-cols-3"} lg:flex lg:flex-row items-center lg:items-start justify-center gap-2 lg:gap-3 min-h-0 lg:h-full`}>
+          <div className={`project-gallery lg:col-span-9 grid ${count === 4 ? "grid-cols-2" : "grid-cols-3"} ${hasControlledVideo ? "items-start" : "lg:flex lg:flex-row items-center lg:items-start lg:h-full"} justify-center gap-2 lg:gap-3 min-h-0`}>
             {images.map((img, i) => (
               <figure
                 key={i}
-                className="w-full lg:w-auto lg:h-full min-w-0 flex items-center lg:items-start justify-center cursor-zoom-in shrink"
+                className={`w-full ${hasControlledVideo ? "" : "lg:w-auto lg:h-full"} min-w-0 flex items-center lg:items-start justify-center cursor-zoom-in shrink`}
                 onClick={() => setLightboxIndex(i)}
               >
                 <img
                   src={img.src}
                   alt={img.alt}
-                  className="w-full lg:w-auto lg:max-h-full lg:h-auto object-contain rounded-[6px] transition-all duration-500 hover:scale-[1.02]"
+                  className={`w-full ${hasControlledVideo ? "h-auto" : "lg:w-auto lg:max-h-full lg:h-auto"} object-contain rounded-[6px] transition-all duration-500 hover:scale-[1.02]`}
                   loading={i === 0 ? "eager" : "lazy"}
                   fetchPriority={i === 0 ? "high" : "auto"}
                   decoding="async"
@@ -85,14 +93,17 @@ const ProjectDetail = ({ project, isOpen, onClose }: ProjectDetailProps) => {
             {videos.map((v, i) => (
               <figure
                 key={`v-${i}`}
-                className="w-full lg:w-auto lg:h-full min-w-0 flex items-center lg:items-start justify-center shrink"
+                className={hasControlledVideo ? "col-span-full w-full min-w-0" : "w-full lg:w-auto lg:h-full min-w-0 flex items-center lg:items-start justify-center shrink"}
               >
                 <video
                   src={v.src}
-                  className="w-full lg:w-auto lg:max-h-full lg:h-auto object-contain"
-                  autoPlay
-                  loop
-                  muted
+                  ref={(element) => { videoRefs.current[i] = element; }}
+                  className={hasControlledVideo ? "block w-full h-auto max-h-[75svh] object-contain rounded-[6px] bg-black" : "w-full lg:w-auto lg:max-h-full lg:h-auto object-contain"}
+                  controls={hasControlledVideo}
+                  autoPlay={!hasControlledVideo}
+                  loop={!hasControlledVideo}
+                  muted={!hasControlledVideo}
+                  aria-label={`${project.title} - ${lang === "fr" ? "Vidéo" : "Video"}`}
                   playsInline
                   preload="metadata"
                 />

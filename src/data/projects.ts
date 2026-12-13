@@ -20,6 +20,7 @@ export interface ProjectData {
   imageCount?: number;
   /** Number of videos in the folder, named video-1.mp4, video-2.mp4, ... */
   videoCount?: number;
+  videoPlayback?: "ambient" | "controls";
 }
 
 /** Helper: returns the path for a project image by index (1-based). */
@@ -49,6 +50,8 @@ export const projects: ProjectData[] = [
     creditsEn: "Photos by Lee Eggenshwiler. Interface design by Joe Bionda.",
     imageFolder: "nex-1",
     imageCount: 3,
+    videoCount: 1,
+    videoPlayback: "controls",
   },
   {
     slug: "alumine",
