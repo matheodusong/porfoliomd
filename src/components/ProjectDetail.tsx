@@ -73,7 +73,7 @@ const ProjectDetail = ({ project, isOpen, onClose }: ProjectDetailProps) => {
       <article className={`max-w-[95vw] lg:max-w-none mx-auto pt-20 md:pt-24 lg:pt-48 px-4 lg:px-8 ${hasControlledVideo ? "lg:min-h-[calc(100svh-6rem)]" : "lg:h-[calc(100svh-6rem)]"} flex flex-col`}>
         <div className="flex flex-col lg:grid lg:grid-cols-12 gap-6 lg:gap-8 flex-1 min-h-0">
           {/* Images */}
-          <div className={`project-gallery lg:col-span-9 grid ${count === 4 ? "grid-cols-2" : "grid-cols-3"} ${hasControlledVideo ? "items-start" : "lg:flex lg:flex-row items-center lg:items-start lg:h-full"} justify-center gap-2 lg:gap-3 min-h-0`}>
+          <div className={`project-gallery lg:col-span-9 grid ${count === 4 ? "grid-cols-2" : "grid-cols-3"} ${hasControlledVideo ? "items-start lg:grid-cols-4" : "lg:flex lg:flex-row items-center lg:items-start lg:h-full"} justify-center gap-2 lg:gap-3 min-h-0`}>
             {images.map((img, i) => (
               <figure
                 key={i}
@@ -93,12 +93,12 @@ const ProjectDetail = ({ project, isOpen, onClose }: ProjectDetailProps) => {
             {videos.map((v, i) => (
               <figure
                 key={`v-${i}`}
-                className={hasControlledVideo ? "col-span-full w-full min-w-0" : "w-full lg:w-auto lg:h-full min-w-0 flex items-center lg:items-start justify-center shrink"}
+                className={hasControlledVideo ? "col-span-full lg:col-span-1 w-full min-w-0" : "w-full lg:w-auto lg:h-full min-w-0 flex items-center lg:items-start justify-center shrink"}
               >
                 <video
                   src={v.src}
                   ref={(element) => { videoRefs.current[i] = element; }}
-                  className={hasControlledVideo ? "block w-full h-auto max-h-[75svh] object-contain rounded-[6px] bg-black" : "w-full lg:w-auto lg:max-h-full lg:h-auto object-contain"}
+                  className={hasControlledVideo ? "block w-full h-auto object-contain rounded-[6px] bg-white" : "w-full lg:w-auto lg:max-h-full lg:h-auto object-contain"}
                   controls={hasControlledVideo}
                   autoPlay={!hasControlledVideo}
                   loop={!hasControlledVideo}
