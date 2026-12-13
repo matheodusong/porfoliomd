@@ -62,7 +62,7 @@ const ProjectDetail = ({ project, isOpen, onClose }: ProjectDetailProps) => {
         type="article"
         image={images[0].src}
       />
-      <article className="max-w-[95vw] mx-auto pt-20 md:pt-24 px-4 lg:h-[calc(100vh-6rem)] flex flex-col">
+      <article className="max-w-[95vw] lg:max-w-none mx-auto pt-20 md:pt-24 lg:pt-48 px-4 lg:px-8 lg:h-[calc(100svh-6rem)] flex flex-col">
         <div className="flex flex-col lg:grid lg:grid-cols-12 gap-6 lg:gap-8 flex-1 min-h-0">
           {/* Images */}
           <div className="project-gallery lg:col-span-9 grid grid-cols-3 lg:flex lg:flex-row items-center justify-center gap-2 lg:gap-3 min-h-0 lg:h-full">
@@ -101,7 +101,7 @@ const ProjectDetail = ({ project, isOpen, onClose }: ProjectDetailProps) => {
           </div>
 
           {/* Sidebar */}
-          <aside className="lg:col-span-3 flex flex-col justify-start lg:h-full py-8 lg:py-[190px]">
+          <aside className="lg:order-first lg:col-span-3 flex flex-col justify-start lg:h-full py-8 lg:py-0">
             <h1 className="font-normal uppercase leading-relaxed text-foreground">
               {project.title}
             </h1>
