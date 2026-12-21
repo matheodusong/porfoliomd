@@ -344,3 +344,4 @@
     transition-duration: 0.01ms;
   }
 }
+body:has(#shop) header {background: linear-gradient(white 75%,transparent);}

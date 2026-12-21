@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="fr">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TCG5 — Administration</title>
+<link rel="stylesheet" href="/admin/style.css">
+<script defer src="/admin/mail.js"></script>
+<script defer src="/admin/app.js"></script>
+<header><span>MD - Matheo Dusong</span><a href="/project/tcg5" target="_blank" rel="noreferrer">Voir le projet ↗</a></header>
+<main>
+<aside>
+<h1>TCG5 / Administration</h1>
+<p id="mode">Accès privé</p><form id="login"><label>Code d’administration <input type="password" id="secret" autocomplete="current-password" required></label><button>Connexion ↗</button></form><button id="exit" hidden>Se déconnecter</button>
+<dl><div><dt>Pièces en stock</dt><dd id="total">—</dd></div><div><dt>Commandes</dt><dd id="count">—</dd></div><div><dt>Montant</dt><dd id="amount">—</dd></div></dl>
+<button id="refresh">Actualiser ↻</button>
+<small id="time"></small><small id="resend"></small>
+</aside>
+<article>
+<section>
+<div class="bar"><h2>Stock</h2><div><button hidden id="cancel">Annuler</button><button id="edit" disabled>Modifier le stock</button></div></div>
+<div id="message" role="status"></div>
+<div id="models"></div>
+</section>
+<section id="orders">
+<div class="bar"><h2>Commandes</h2><select id="filter" aria-label="Filtrer par modèle"><option value="">Tous les modèles</option><option value="01">Modèle 01</option><option value="02">Modèle 02</option><option value="03">Modèle 03</option></select></div>
+<div id="list"></div>
+</section>
+</article>
+</main>
+</html>

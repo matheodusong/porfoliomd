@@ -1,3 +1,4 @@
+import RingShop from "./RingShop";
 import { useState, useEffect, useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { X, ChevronLeft, ChevronRight } from "lucide-react";
@@ -62,7 +63,7 @@ const ProjectDetail = ({ project, isOpen, onClose }: ProjectDetailProps) => {
   }));
 
   return (
-    <OverlayPage isOpen={isOpen} onClose={onClose} extendedCloseScroll closeHintAfterContent={hasControlledVideo} closeHintAfterContentOnMobile={project.slug === "tcg5"}>
+    <OverlayPage isOpen={isOpen} onClose={onClose} extendedCloseScroll closeHintAfterContent={hasControlledVideo || project.slug === "tcg5"} closeHintAfterContentOnMobile={project.slug === "tcg5"}>
       <SEOHead
         title={`${project.title} - ${subtitle}`}
         description={description}
@@ -70,14 +71,14 @@ const ProjectDetail = ({ project, isOpen, onClose }: ProjectDetailProps) => {
         type="article"
         image={images[0].src}
       />
-      <article className={`max-w-[95vw] lg:max-w-none mx-auto pt-20 md:pt-24 lg:pt-48 px-4 lg:px-8 ${hasControlledVideo ? "lg:min-h-[calc(100svh-6rem)]" : "lg:h-[calc(100svh-6rem)]"} flex flex-col`}>
+      <article className={`max-w-[95vw] lg:max-w-none mx-auto pt-20 md:pt-24 lg:pt-48 px-4 lg:px-8 ${hasControlledVideo || project.slug === "tcg5" ? "lg:min-h-[calc(100svh-6rem)]" : "lg:h-[calc(100svh-6rem)]"} flex flex-col`}>
         <div className="flex flex-col lg:grid lg:grid-cols-12 gap-6 lg:gap-8 flex-1 min-h-0">
           {/* Images */}
           <div className={`project-gallery lg:col-span-9 grid ${count === 4 ? "grid-cols-2" : "grid-cols-3"} ${hasControlledVideo ? "items-start lg:grid-cols-4" : "lg:flex lg:flex-row items-center lg:items-start lg:h-full"} justify-center gap-2 lg:gap-3 min-h-0`}>
             {images.map((img, i) => (
               <figure
                 key={i}
-                className={`w-full ${hasControlledVideo ? "" : "lg:w-auto lg:h-full"} min-w-0 flex items-center lg:items-start justify-center cursor-zoom-in shrink`}
+                className={`w-full ${hasControlledVideo ? "" : "lg:w-auto lg:h-full"} min-w-0 relative flex items-center lg:items-start justify-center cursor-zoom-in shrink`}
                 onClick={() => setLightboxIndex(i)}
               >
                 <img
@@ -88,6 +89,7 @@ const ProjectDetail = ({ project, isOpen, onClose }: ProjectDetailProps) => {
                   fetchPriority={i === 0 ? "high" : "auto"}
                   decoding="async"
                 />
+                {project.slug === "tcg5" && i < 3 && <span className="absolute top-2 left-3 text-white pointer-events-none">0{i+1}</span>}
               </figure>
             ))}
             {videos.map((v, i) => (
@@ -116,7 +118,7 @@ const ProjectDetail = ({ project, isOpen, onClose }: ProjectDetailProps) => {
             <h1 className="font-normal uppercase leading-relaxed text-foreground">
               {project.title}
             </h1>
-            <div className="text-secondary-foreground leading-relaxed space-y-6 mt-6">
+            <div className={`text-secondary-foreground leading-relaxed space-y-6 mt-6 ${project.slug === "tcg5" ? "order-last lg:order-none" : ""}`}>
               <section aria-labelledby={`project-${project.slug}-about`}>
                 <h2 id={`project-${project.slug}-about`} className="spec-label mb-2">
                   {lang === "en" ? "About" : "À propos"}
@@ -140,6 +142,7 @@ const ProjectDetail = ({ project, isOpen, onClose }: ProjectDetailProps) => {
                 </section>
               )}
             </div>
+            {project.slug === "tcg5" && <RingShop />}
           </aside>
         </div>
       </article>
