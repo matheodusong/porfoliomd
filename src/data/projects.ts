@@ -1,5 +1,6 @@
 export interface ProjectData {
   slug: string;
+  shoppable?: boolean;
   /** Fixed display number (01, 02, etc.) */
   number: number;
   title: string;
@@ -176,6 +177,7 @@ export const projects: ProjectData[] = [
   },
   {
     slug: "tcg5",
+    shoppable: true,
     number: 10,
     title: "TCG5",
     subtitle: "Bagues en titane",

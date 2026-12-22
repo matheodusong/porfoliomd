@@ -15,6 +15,8 @@ const InfoOverlay = lazy(loadInfoOverlay);
 const Index = () => {
   const navigate = useNavigate();
   const location = useLocation();
+  const isShop = /^\/shop\/?$/.test(location.pathname);
+  const fromShop = location.state?.fromShop === true;
   const { slug } = useParams<{ slug: string }>();
   const [projectView, setProjectView] = useState<"carousel" | "list">(() =>
     localStorage.getItem("project-view") === "list" ? "list" : "carousel"
@@ -40,19 +42,19 @@ const Index = () => {
         setShowDetail(true);
         setShowInfo(false);
       }
-    } else if (location.pathname === "/info") {
+    } else if (location.pathname.replace(/\/$/, "") === "/info") {
       setShowInfo(true);
       setHasOpenedInfo(true);
       setShowDetail(false);
-    } else if (location.pathname === "/") {
+    } else if (location.pathname === "/" || isShop) {
       setShowDetail(false);
       setShowInfo(false);
     }
-  }, [slug, location.pathname]);
+  }, [slug, location.pathname, isShop]);
 
   const closeAll = useCallback(() => {
-    navigate("/");
-  }, [navigate]);
+    navigate(fromShop ? "/shop" : "/");
+  }, [navigate, fromShop]);
 
   const openProject = useCallback(
     (project: ProjectData) => {
@@ -62,28 +64,32 @@ const Index = () => {
   );
 
   const openInfo = useCallback(() => {
-    navigate("/info");
-  }, [navigate]);
+    navigate("/info", { state: { fromShop: isShop || fromShop } });
+  }, [navigate, isShop, fromShop]);
 
   return (
     <main className="h-screen w-screen overflow-hidden">
-      <SEOHead />
+      {isShop ? <SEOHead title="Shop" path="/shop" /> : <SEOHead />}
       <JsonLd />
 
       <PortfolioHeader
         onOpenInfo={openInfo}
-        onLogoClick={closeAll}
+        onLogoClick={() => navigate("/")}
         onPrefetchInfo={loadInfoOverlay}
         isHome={location.pathname === "/"}
+        isShop={isShop}
         projectView={projectView}
-        onToggleProjectView={() => setProjectView((view) => view === "carousel" ? "list" : "carousel")}
+        onToggleProjectView={() => {
+          setProjectView(isShop || projectView === "carousel" ? "list" : "carousel");
+          if (isShop) navigate("/");
+        }}
       />
 
-      {projectView === "carousel" ? (
+      {!isShop && !fromShop && projectView === "carousel" ? (
         <ProjectCarousel hidden={hasOverlay} onOpen={openProject} onIntent={loadProjectDetail} />
       ) : (
-        <div hidden={hasOverlay || location.pathname !== "/"}>
-          <ProjectList onIntent={loadProjectDetail} />
+        <div hidden={hasOverlay || (!isShop && location.pathname !== "/")}>
+          <ProjectList key={isShop || fromShop ? "shop" : "list"} shop={isShop || fromShop} onIntent={loadProjectDetail} />
         </div>
       )}
 
