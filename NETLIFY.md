@@ -11,7 +11,7 @@ Par défaut les modèles sont visibles avec un lien de contact, sans prix ni enc
 - STRIPE_SECRET_KEY et STRIPE_WEBHOOK_SECRET sont associés au même mode et au point de terminaison public /api/webhook. Abonner checkout.session.completed, checkout.session.expired et checkout.session.async_payment_succeeded. Les notifications Stripe déclenchent le mail de confirmation. Une réservation annulée reste bloquée jusqu’à expiration de la session.
 - RESEND_API_KEY autorise l’envoi depuis le domaine vérifié. Les tests sont limités à l’adresse du propriétaire.
 - TCG5_MODE vaut test ou live. Sans valeur, la vente est fermée. Test et production ont deux stocks séparés. Les prix en centimes de CHF sont définis par modèle dans prices dans netlify/functions/tcg5.mjs. La livraison en Suisse est comprise dans le montant et la quantité limitée à une pièce.
-- En mode test, le stock initial est fictif. En production il commence à zéro. Vérifier les prix, le port, les tailles et les stocks avant ouverture. Vérifier la réception des webhooks, le suivi postal, les deux e-mails et la protection de l’administration. Les remboursements et les retours ne réajustent pas automatiquement le stock.
+- En mode test, le stock initial est fictif. Chaque nouvel inventaire commence avec 5 pièces par modèle en 16, 17 et 19 mm et 0 en 21 mm. Un stock déjà enregistré reste prioritaire. La réinitialisation des commandes de test est réservée au mode test, sans réservation en cours. Vérifier les prix, le port, les tailles et les stocks avant ouverture. Vérifier la réception des webhooks, le suivi postal, les deux e-mails et la protection de l’administration. Les remboursements et les retours ne réajustent pas automatiquement le stock.
 
 ## Tests
 

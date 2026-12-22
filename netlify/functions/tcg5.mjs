@@ -9,7 +9,7 @@ const json=(data,status=200)=>Response.json(data,{status,headers})
 const fail=status=>{throw Object.assign(new Error('Request refused'),{http:status})}
 const now=()=>new Date().toISOString().replace('T',' ').slice(0,19)
 const clean=s=>String(s||'').replace(/[\r\n]/g,' ').slice(0,250)
-const prices={'01':11500,'02':9500,'03':9500}
+const prices={'01':9500,'02':7500,'03':7500}
 const photos={'01':2,'02':1,'03':3}
 const skus=Object.keys(prices).flatMap(m=>[16,17,19,21].map(d=>m+'-'+d))
 function authorized(req,secret){
@@ -19,7 +19,7 @@ function authorized(req,secret){
 }
 export function database(store,mode){
   const key='tcg5-'+mode
-  const fresh=()=>({orders:[],holds:{},stock:Object.fromEntries(skus.map(s=>[s,mode==='test'&&!s.endsWith('-21')?5:0]))})
+  const fresh=()=>({orders:[],holds:{},stock:Object.fromEntries(skus.map(s=>[s,s.endsWith('-21')?0:5]))})
   // Older inventories have no 16 mm rows. Never overwrite an existing quantity.
   function normalize(state){
     if(!state)return fresh()
@@ -28,6 +28,16 @@ export function database(store,mode){
   }
   return {
     read:async()=>normalize(await store.get(key,{type:'json'})),
+    async resetTests(refs){
+      if(mode!=='test')fail(403)
+      const current=await store.getWithMetadata(key,{type:'json'})
+      const state=current?.data
+      if(!current?.etag||!Array.isArray(refs)||!refs.length||
+        state.orders.length!==refs.length||Object.keys(state.holds).length||
+        !state.orders.every((o,i)=>o.session.startsWith('cs_test_')&&o.ref&&o.ref===refs[i]))fail(409)
+      const write=await store.setJSON(key,fresh(),{onlyIfMatch:current.etag})
+      if(!write.modified)fail(409)
+    },
     async change(fn){
       for(let i=0;i<6;i++){
         const current=await store.getWithMetadata(key,{type:'json'})
@@ -170,6 +180,9 @@ export async function handle(req,env,store,stripe){
           s.stock[sku]=quantity
         }
       })
+    }else if(input.action==='reset-tests'){
+      if(env.TCG5_MODE!=='test'||!enabled)fail(403)
+      await db.resetTests(input.refs)
     }else if(input.action==='shipping'){
       const tracking=numero(input.tracking)
       if(tracking===false)fail(400)
