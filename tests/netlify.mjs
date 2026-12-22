@@ -94,4 +94,13 @@ assert.deepEqual(empty.sends,[])
 assert.deepEqual(empty.stock,catalog.stock)
 assert.deepEqual((await liveDb.read()).stock,catalog.stock)
 await assert.rejects(call('admin',reset,true),{http:409})
+env.TCG5_MODE='live'
+const liveRequest={sku:'02-16',expectedPrice:7500}
+await assert.rejects(call('start',liveRequest),{http:409})
+await assert.rejects(call('start',{...liveRequest,expectedTest:true}),{http:409})
+await assert.rejects(call('admin',[],true),{http:409})
+await call('start',{...liveRequest,expectedTest:false})
+assert.equal(sessions.at(-1).amount_total,7500)
+assert.equal((await call('catalog',{})).stock['02-16'],1)
+assert.equal((await testDb.read()).stock['02-16'],2)
 console.log('Shop checks OK')

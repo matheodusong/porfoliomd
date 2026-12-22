@@ -35,7 +35,7 @@ export default function RingShop({initialModel}:{initialModel:string}){
   async function start(){
     B(true);S('')
     try{
-      const order=await api('start',{sku,en,expectedPrice:catalog?.prices[model]})
+      const order=await api('start',{sku,en,expectedTest:catalog?.test,expectedPrice:catalog?.prices[model]})
       if(order.url)location.assign(order.url)
       else throw Error()
     }catch{S('error')}finally{B(false)}
@@ -67,7 +67,7 @@ export default function RingShop({initialModel}:{initialModel:string}){
     {diam && <p>{available} {t('pièce'+(available===1?'':'s')+' en stock','in stock')} · TCG5 / {model} · EU {size(diam)} · Ø {diam} mm</p>}
     <button className="w-full rounded-[4px] bg-foreground text-white p-3 text-left uppercase disabled:bg-muted disabled:text-secondary-foreground" disabled={busy||!available} onClick={()=>start()}>
     {busy?'…':!diam?t('Choisir une taille','Select size'):t('Acheter','Buy')+' — '+catalog.prices[model]/100+' CHF ↗'}</button>
-    {catalog.test && <p>{t('Stripe test · Aucun débit','Stripe test · No charge')}</p>}
+    <p>{catalog.test ? t('Stripe test · Aucun débit','Stripe test · No charge') : t('Livraison en Suisse incluse','Shipping within Switzerland included')}</p>
     </>}
     <div role="status">{status==='ok'?t('Commande confirmée','Order confirmed'):status==='cancel'?t('Achat annulé','Cancelled'):status==='error'?t('Vérification indisponible. Si tu as payé, contacte matheo@dusong.ch avant de réessayer.','Unable to verify. If you paid, contact matheo@dusong.ch before retrying.'):''}</div>
   </section>

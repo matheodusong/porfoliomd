@@ -185,7 +185,7 @@ window.addEventListener('focus',()=>load())
 setInterval(()=>{if(!document.hidden)load()},15000)
 let password=''
 function authorized(url,options={}){
-  return fetch(url,{...options,headers:{...options.headers,'X-Admin':password}})
+  return fetch(url,{...options,headers:{...options.headers,'X-Admin':password,'X-Shop-Mode':state?.mode==='Stripe · Production'?'live':'test'}})
 }
 document.querySelector('article').hidden=true
 el('login').onsubmit=async e=>{

@@ -132,6 +132,9 @@ export async function handle(req,env,store,stripe){
     const sku=input.sku,ref=randomUUID()
     const [model,d]=sku.split('-')
     const price=prices[model]
+    // Never let an old checkout page labelled "No charge" open a live session.
+    if(live&&(input.expectedTest!==false||input.expectedPrice!==price))fail(409)
+    if(!live&&input.expectedTest===false)fail(409)
     if(input.expectedPrice!==undefined&&input.expectedPrice!==price)fail(409)
     if(available(await db.read())[sku]<1)fail(409)
     const session=await stripe.checkout.sessions.create({
@@ -174,6 +177,7 @@ export async function handle(req,env,store,stripe){
     return json({...o,messages,trackingUrl:o.tracking?urlPoste+o.tracking:null})
   }
   if(route!=='admin')fail(404)
+  if(start&&live&&req.headers.get('x-shop-mode')!=='live')fail(409)
   if(start){
     if(Array.isArray(input)){
       await db.change(s=>{
