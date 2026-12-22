@@ -11,6 +11,11 @@ const now=()=>new Date().toISOString().replace('T',' ').slice(0,19)
 const clean=s=>String(s||'').replace(/[\r\n]/g,' ').slice(0,250)
 const prices={'01':9500,'02':7500,'03':7500}
 const photos={'01':2,'02':1,'03':3}
+const openingStock={
+  '01-16':3,'01-17':9,'01-19':5,'01-21':1,
+  '02-16':2,'02-17':7,'02-19':6,'02-21':2,
+  '03-16':4,'03-17':8,'03-19':8,'03-21':0
+}
 const skus=Object.keys(prices).flatMap(m=>[16,17,19,21].map(d=>m+'-'+d))
 function authorized(req,secret){
   const token=Buffer.from(req.headers.get('x-admin')||'')
@@ -19,7 +24,7 @@ function authorized(req,secret){
 }
 export function database(store,mode){
   const key='tcg5-'+mode
-  const fresh=()=>({orders:[],holds:{},stock:Object.fromEntries(skus.map(s=>[s,s.endsWith('-21')?0:5]))})
+  const fresh=()=>({orders:[],holds:{},stock:{...openingStock}})
   // Older inventories have no 16 mm rows. Never overwrite an existing quantity.
   function normalize(state){
     if(!state)return fresh()

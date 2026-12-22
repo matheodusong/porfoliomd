@@ -38,9 +38,10 @@ env.TCG5_MODE='test'
 const catalog=await call('catalog',{})
 assert.deepEqual(catalog.prices,{'01':9500,'02':7500,'03':7500})
 assert.equal(Object.keys(catalog.stock).length,12)
-assert.equal(Object.values(catalog.stock).reduce((x,y)=>x+y),45)
+assert.equal(Object.values(catalog.stock).reduce((x,y)=>x+y),55)
+assert.deepEqual(catalog.stock,{'01-16':3,'01-17':9,'01-19':5,'01-21':1,'02-16':2,'02-17':7,'02-19':6,'02-21':2,'03-16':4,'03-17':8,'03-19':8,'03-21':0})
 const sku='02-17'
-await call('admin',[{sku,before:5,quantity:1}],true)
+await call('admin',[{sku,before:7,quantity:1}],true)
 const attempts=await Promise.allSettled([call('start',{sku}),call('start',{sku})])
 assert.equal(attempts.filter(x=>x.status==='fulfilled').length,1)
 assert.equal((await call('catalog',{})).stock[sku],0)
@@ -58,10 +59,15 @@ await call('admin',{action:'shipping',id:1,before:null,tracking:'99.35.123456.12
 assert.equal(sent.length,2)
 assert(sent[1].html.includes('formattedParcelCodes=99.35.123456.12345678'))
 assert(!sent[1].html.includes('test@example.org'))
-assert.equal((await database(store,'live').read()).stock[sku],5)
+assert.equal((await database(store,'live').read()).stock[sku],7)
 assert.equal(paid.amount_total,7500)
 for(const model of ['01','02','03']){
- await assert.rejects(call('start',{sku:model+'-21'}),{http:409})
+ if(model==='03')await assert.rejects(call('start',{sku:model+'-21'}),{http:409})
+ else {
+   await call('start',{sku:model+'-21'})
+   assert.equal((await call('catalog',{})).stock[model+'-21'],catalog.stock[model+'-21']-1)
+   await emit(sessions.at(-1),'checkout.session.expired')
+ }
  await assert.rejects(call('start',{sku:model+'-16',expectedPrice:18000}),{http:409})
  await call('start',{sku:model+'-16',price:1})
  const order=sessions.at(-1)
