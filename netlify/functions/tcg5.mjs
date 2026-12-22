@@ -63,6 +63,18 @@ function mail(o,kind,live){
   const shipped=kind==='shipping',job={...o,order_id:o.id,kind,live}
   const [model,d]=o.sku.split('-')
   const ref=String(o.id).padStart(3,'0')
+  if(kind==='merchant'){
+    const subject='TCG5 · Nouvelle commande n° '+ref+' · Modèle '+model+' · Ø '+d+' mm'
+    const address=[o.recipient||o.customer,o.address||'Adresse manquante, vérifier dans Stripe avant expédition.'].filter(Boolean).join('\n')
+    const body=[
+      'Bonjour Matheo,',
+      'Paiement reçu pour la commande n° '+ref+'.',
+      'TCG5 / Modèle '+model+' · Ø '+d+' mm · EU '+Math.round(Math.PI*d)+' · 1 pièce\nMontant payé · '+(o.amount_centimes/100).toFixed(2)+' CHF',
+      'Adresse de livraison\n'+address,
+      'Gérer la commande · https://matheo.dusong.ch/admin/'
+    ].join('\n\n')
+    return {job,subject,body,recipient:'matheo@dusong.ch'}
+  }
   const subject=(live?'':'[TEST] ')+'TCG5 · Commande n° '+ref+(shipped?' expédiée':' confirmée')
   const address=live?[o.recipient,o.address].filter(Boolean).join('\n'):'Rue Exemple 1\n1000 Lausanne\nCH'
   const body=['Bonjour'+(live&&o.customer?' '+o.customer:'')+',',
@@ -100,7 +112,7 @@ export async function handle(req,env,store,stripe){
       const c=session.customer_details||{},sh=session.collected_information?.shipping_details||session.shipping_details||{}
       const a=sh.address||{}
       const order={id:s.orders.length+1,ref,session:session.id,sku:hold.sku,photo:hold.photo,amount_centimes:hold.price,
-        status:'paid',recorded_at:now(),shipped_at:null,tracking:null,customer:clean(c.name||sh.name),
+        status:'paid',notifyMerchant:live,recorded_at:now(),shipped_at:null,tracking:null,customer:clean(c.name||sh.name),
         recipient:clean(sh.name),email:clean(c.email||session.customer_email),
         address:[a.line1,a.line2,[a.postal_code,a.city].join(' '),a.state,a.country].filter(Boolean).map(clean).join('\n'),sent:{}}
       s.orders.push(order)
@@ -120,7 +132,12 @@ export async function handle(req,env,store,stripe){
       await db.change(s=>{if(s.holds[ref]?.session===session.id)delete s.holds[ref]})
     }else if(['checkout.session.completed','checkout.session.async_payment_succeeded'].includes(event.type)&&session.payment_status==='paid'){
       const order=await confirm(session)
-      await send(order.id,'confirmation')
+      // Each email has its own delivery status and Resend idempotency key.
+      const jobs=[send(order.id,'confirmation')]
+      if(live&&order.notifyMerchant)jobs.push(send(order.id,'merchant'))
+      const results=await Promise.allSettled(jobs)
+      const failure=results.find(result=>result.status==='rejected')
+      if(failure)throw failure.reason
     }
     return json({})
   }

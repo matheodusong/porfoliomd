@@ -9,12 +9,13 @@ export function design(job,body){
   if(!/^0[123]-(16|17|19|21)$/.test(job.sku))throw Error('Modèle inconnu')
   const [m,d]=job.sku.split('-')
   const ref=job.order_id>0?String(job.order_id).padStart(3,'0'):'DÉMO'
+  const merchant=job.kind==='merchant'
   const ship=job.kind==='shipping'
   const tracking=ship && numero(job.tracking)
   const cid='tcg5-'+m+'@dusong.ch'
   const [hello,intro,,...rest]=body.replace(/^TEST LOCAL[^\n]+\n\n/,'').split('\n\n')
   const address=rest.find(s=>s.startsWith('Adresse de livraison'))
-  const title=ship?'Commande expédiée':'Commande confirmée'
+  const title=merchant?'Nouvelle commande':ship?'Commande expédiée':'Commande confirmée'
   const html=`<div lang="fr" style="background:#fff;color:#101010;${font}font-size:13px;line-height:1.6;max-width:620px;margin:0 auto">
   <table ${table}><tr><td style="padding:30px 5% 25px">
   <table ${table}><tr><td style="${font}font-size:12px;letter-spacing:2.4px;padding-bottom:18px">MD - MATHEO DUSONG</td><td align="right" style="${font}font-size:12px;letter-spacing:1px;padding-bottom:18px">TCG5</td></tr></table>
@@ -35,7 +36,7 @@ export function design(job,body){
   </div>`:''}
   ${address?`<div style="${font}font-size:11px;letter-spacing:1px;border-top:1px solid #ddd;padding:22px 0 8px;margin-top:30px">${escapeHtml(address.split('\n')[0].toUpperCase())}</div>
   <div style="${font}font-size:13px;color:#444;line-height:1.65;overflow-wrap:anywhere">${escapeHtml(address.split('\n').slice(1).join('\n')).replaceAll('\n','<br>')}</div>`:''}
-  ${ship?'':'<div style="'+font+'font-size:13px;color:#444;padding-top:24px">Vous recevrez un e-mail dès que votre commande sera expédiée.</div>'}
+  ${merchant?'<a href="https://matheo.dusong.ch/admin/" style="'+font+'display:inline-block;background:#101010;color:#fff;text-decoration:none;padding:12px 18px;margin-top:24px;border-radius:4px;font-size:12px">Gérer les commandes ↗</a>':ship?'':'<div style="'+font+'font-size:13px;color:#444;padding-top:24px">Vous recevrez un e-mail dès que votre commande sera expédiée.</div>'}
   <div style="${font}font-size:11px;border-top:1px solid #111;padding-top:15px;margin-top:32px;letter-spacing:1px">MATHEO DUSONG</div>
   <div style="${font}font-size:11px;color:#666;padding-top:6px">${job.live?'':'Test · Aucun paiement ni envoi de colis réel.'}</div>
   </td></tr></table></div>`
