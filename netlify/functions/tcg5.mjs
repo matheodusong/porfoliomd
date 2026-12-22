@@ -111,7 +111,7 @@ export async function handle(req,env,store,stripe){
     const sku=input.sku,ref=randomUUID()
     const [model,d]=sku.split('-')
     const session=await stripe.checkout.sessions.create({
-      mode:'payment',payment_method_types:['card'],locale:input.en?'en':'fr',
+      mode:'payment',allowed_payment_method_types:['card'],locale:input.en?'en':'fr',
       line_items:[{price_data:{currency:'chf',unit_amount:price,product_data:{name:'TCG5 / '+model+' — Ø '+d+' mm'}},quantity:1}],
       shipping_address_collection:{allowed_countries:['CH']},expires_at:Math.floor(Date.now()/1000)+1860,
       metadata:{tcg5:ref,shop:url.origin},
