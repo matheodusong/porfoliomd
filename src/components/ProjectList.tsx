@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import { projects, getProjectThumbnail } from "@/data/projects";
+import { projects, getProjectThumbnail, getProjectImage } from "@/data/projects";
+import { models, photos, prices } from "@/data/tcg5.mjs";
 import { useLanguage } from "@/contexts/LanguageContext";
 
 interface ProjectListProps {
@@ -10,9 +11,41 @@ interface ProjectListProps {
 
 const ProjectList = ({ onIntent, shop = false }: ProjectListProps) => {
   const { lang } = useLanguage();
-  const items = shop ? projects.filter(project => project.shoppable) : projects;
-  const [activeSlug, setActiveSlug] = useState<string | null>(shop ? items[0]?.slug ?? null : null);
-  const selected = items.find(project => project.slug === activeSlug);
+  const [activeSlug, setActiveSlug] = useState<string | null>(null);
+
+  if (shop) {
+    return (
+      <section aria-label="Shop" className="project-list absolute inset-0 overflow-y-auto px-5 md:px-8 pt-24 md:pt-[clamp(110px,17svh,180px)] pb-16">
+        <ul className="mx-auto grid gap-4 md:grid-cols-3 md:gap-5 md:max-w-[max(700px,166svh)]">
+          {projects.filter(project => project.shoppable).map(project =>
+            (project.slug === "tcg5" ? models : [null]).map(model => (
+              <li key={project.slug + model}>
+                <Link
+                  to={`/project/${project.slug}${model ? "?model=" + model : ""}`}
+                  state={{ fromShop: true }}
+                  onMouseEnter={onIntent}
+                  onFocus={onIntent}
+                  className="project-list__link group grid grid-cols-2 items-center gap-4 md:block"
+                >
+                  <div className="col-start-2 row-start-1 overflow-hidden rounded-[6px]">
+                    <img
+                      src={model ? getProjectImage(project.imageFolder, photos[model]) : getProjectThumbnail(project.imageFolder)}
+                      alt=""
+                      className="block w-full aspect-[4/5] object-cover motion-safe:transition-transform duration-500 group-hover:scale-[1.02] group-focus-visible:scale-[1.02]"
+                    />
+                  </div>
+                  <div className="col-start-1 row-start-1 flex flex-col gap-1 uppercase md:mt-3 md:flex-row md:justify-between">
+                    <span>{project.title}{model && " / " + model}</span>
+                    {model && <span>{prices[model] / 100} CHF</span>}
+                  </div>
+                </Link>
+              </li>
+            ))
+          )}
+        </ul>
+      </section>
+    );
+  }
 
   const preview = (slug: string) => {
     setActiveSlug(slug);
@@ -22,16 +55,15 @@ const ProjectList = ({ onIntent, shop = false }: ProjectListProps) => {
   return (
     <section
       className="project-list absolute inset-0 overflow-y-auto px-5 md:px-8 pt-36 md:pt-48 pb-24"
-      aria-label={shop ? "Shop" : lang === "fr" ? "Liste des projets" : "Project list"}
+      aria-label={lang === "fr" ? "Liste des projets" : "Project list"}
     >
       <div className="grid grid-cols-2 gap-6 md:gap-8 items-start">
         <nav aria-label={lang === "fr" ? "Projets" : "Projects"}>
           <ul className="space-y-1">
-            {items.map((project) => (
+            {projects.map((project) => (
               <li key={project.slug}>
                 <Link
                   to={`/project/${project.slug}`}
-                  state={shop ? { fromShop: true } : undefined}
                   onMouseEnter={() => preview(project.slug)}
                   onFocus={() => preview(project.slug)}
                   className={`project-list__link inline-flex min-h-11 items-center uppercase transition-colors ${activeSlug && activeSlug !== project.slug ? "text-muted-foreground" : "text-foreground"}`}
@@ -42,20 +74,8 @@ const ProjectList = ({ onIntent, shop = false }: ProjectListProps) => {
             ))}
           </ul>
         </nav>
-        {shop && selected ? (
-          <Link
-            to={`/project/${selected.slug}`}
-            state={{ fromShop: true }}
-            onMouseEnter={onIntent}
-            onFocus={onIntent}
-            aria-label={selected.title + " — " + (lang === "en" ? selected.subtitleEn : selected.subtitle)}
-            className="project-list__preview sticky top-0 block"
-          >
-            <img src={getProjectThumbnail(selected.imageFolder)} alt="" className="w-full max-h-[min(56svh,600px)] object-contain object-top rounded-[6px]" />
-          </Link>
-        ) : (
         <div className="project-list__preview sticky top-0 h-[min(56svh,600px)]" aria-hidden="true">
-          {items.map((project) => (
+          {projects.map((project) => (
             <img
               key={project.slug}
               src={getProjectThumbnail(project.imageFolder)}
@@ -66,7 +86,6 @@ const ProjectList = ({ onIntent, shop = false }: ProjectListProps) => {
             />
           ))}
         </div>
-        )}
       </div>
     </section>
   );

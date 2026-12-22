@@ -1,3 +1,5 @@
+import { models, photos } from "@/data/tcg5.mjs";
+import { useLocation } from "react-router-dom";
 import RingShop from "./RingShop";
 import { useState, useEffect, useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
@@ -16,6 +18,9 @@ interface ProjectDetailProps {
 
 const ProjectDetail = ({ project, isOpen, onClose }: ProjectDetailProps) => {
   const { lang } = useLanguage();
+  const { search } = useLocation();
+  const requested = new URLSearchParams(search).get("model");
+  const initialModel = requested && models.includes(requested) ? requested : models[0];
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
   const videoRefs = useRef<(HTMLVideoElement | null)[]>([]);
   const count = project?.imageCount ?? 3;
@@ -52,7 +57,7 @@ const ProjectDetail = ({ project, isOpen, onClose }: ProjectDetailProps) => {
   const credits = lang === "en" ? project.creditsEn ?? project.credits : project.credits;
 
   const images = Array.from({ length: count }, (_, i) => ({
-    src: getProjectImage(project.imageFolder, project.slug === "tcg5" && i < 2 ? 2 - i : i + 1),
+    src: getProjectImage(project.imageFolder, project.slug === "tcg5" && models[i] ? photos[models[i]] : i + 1),
     alt: i === 0 ? `${project.title} - ${subtitle} by Matheo Dusong` : `${project.title} detail view ${i}`,
   }));
 
@@ -142,7 +147,7 @@ const ProjectDetail = ({ project, isOpen, onClose }: ProjectDetailProps) => {
                 </section>
               )}
             </div>
-            {project.slug === "tcg5" && <RingShop />}
+            {project.slug === "tcg5" && <RingShop key={initialModel} initialModel={initialModel} />}
           </aside>
         </div>
       </article>

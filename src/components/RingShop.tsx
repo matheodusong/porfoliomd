@@ -1,4 +1,5 @@
 import { useEffect,useState } from "react"
+import { models } from "@/data/tcg5.mjs"
 import { useLanguage } from "@/contexts/LanguageContext"
 async function api(path:string, data:object={}){
   const r=await fetch('/api/'+path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)})
@@ -8,10 +9,10 @@ async function api(path:string, data:object={}){
 const diameters=['16','17','19','21']
 const size=(d:string)=>Math.round(Math.PI*Number(d))
 type Catalog={prices:Record<string,number>,stock:Record<string,number>,test:boolean,enabled:boolean}
-export default function RingShop(){
+export default function RingShop({initialModel}:{initialModel:string}){
   const {lang}=useLanguage(),en=lang==='en'
   const t=(a:string,b:string)=>en?b:a
-  const [model,M]=useState('01'),[diam,D]=useState(''),[catalog,C]=useState<Catalog>()
+  const [model,M]=useState(initialModel),[diam,D]=useState(''),[catalog,C]=useState<Catalog>()
   const [busy,B]=useState(false),[status,S]=useState('')
   const sku=model+'-'+diam
   async function confirm(id:string){
@@ -41,7 +42,7 @@ export default function RingShop(){
   }
   if(catalog && !catalog.enabled)return <section id="shop" className="mt-6 border-t pt-4 text-[12px]">
     <h2 className="spec-label">{t('Modèle','Model')}</h2>
-    <div className="flex gap-2 my-3">{['01','02','03'].map(m=><button key={m} className="flex-1 border h-10 rounded-[4px] aria-pressed:bg-foreground aria-pressed:text-white" aria-pressed={model===m} onClick={()=>M(m)}>{m}</button>)}</div>
+    <div className="flex gap-2 my-3">{models.map(m=><button key={m} className="flex-1 border h-10 rounded-[4px] aria-pressed:bg-foreground aria-pressed:text-white" aria-pressed={model===m} onClick={()=>M(m)}>{m}</button>)}</div>
     <p>{t('Diamètres intérieurs','Inner diameters')} · 16 / 17 / 19 / 21 mm</p>
     <p className="my-3">{t('Vente en ligne prochainement','Online sales coming soon')}</p>
     <a className="underline" href={'mailto:matheo@dusong.ch?subject=TCG5%20%2F%20'+model}>{t('Demander des informations','Enquire')} ↗</a>
@@ -51,7 +52,7 @@ export default function RingShop(){
   return <section id="shop" className="mt-6 border-t pt-4 space-y-3 text-[12px]">
     {catalog && <>
     <div className="flex justify-between"><span>{t('MODÈLE','MODEL')}</span><span>{catalog.prices[model]/100} CHF</span></div>
-    <fieldset disabled={busy} className="flex gap-2">{['01','02','03'].map(m=><button key={m} className={option} aria-pressed={model===m} onClick={()=>{M(m);D('');S('')}}>{m}</button>)}</fieldset>
+    <fieldset disabled={busy} className="flex gap-2">{models.map(m=><button key={m} className={option} aria-pressed={model===m} onClick={()=>{M(m);D('');S('')}}>{m}</button>)}</fieldset>
     <div>{t('TAILLE EU · DIAMÈTRE INTÉRIEUR','EU SIZE · INNER DIAMETER')}</div>
     <fieldset disabled={busy} className="grid grid-cols-4 gap-1.5" aria-label={t('Taille','Size')}>
       {diameters.map(d=>{

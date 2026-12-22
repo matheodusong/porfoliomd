@@ -1,5 +1,6 @@
 import {getStore} from '@netlify/blobs'
 import Stripe from 'stripe'
+import {prices,photos} from '../../src/data/tcg5.mjs'
 import {randomUUID,timingSafeEqual} from 'node:crypto'
 import {design,withPhoto,eml} from '../email-design.mjs'
 import {numero,trackingText,urlPoste} from '../suivi.mjs'
@@ -9,8 +10,6 @@ const json=(data,status=200)=>Response.json(data,{status,headers})
 const fail=status=>{throw Object.assign(new Error('Request refused'),{http:status})}
 const now=()=>new Date().toISOString().replace('T',' ').slice(0,19)
 const clean=s=>String(s||'').replace(/[\r\n]/g,' ').slice(0,250)
-const prices={'01':9500,'02':7500,'03':7500}
-const photos={'01':2,'02':1,'03':3}
 const openingStock={
   '01-16':3,'01-17':9,'01-19':5,'01-21':1,
   '02-16':2,'02-17':7,'02-19':6,'02-21':2,
