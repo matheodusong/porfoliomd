@@ -9,7 +9,8 @@ const json=(data,status=200)=>Response.json(data,{status,headers})
 const fail=status=>{throw Object.assign(new Error('Request refused'),{http:status})}
 const now=()=>new Date().toISOString().replace('T',' ').slice(0,19)
 const clean=s=>String(s||'').replace(/[\r\n]/g,' ').slice(0,250)
-const skus=['01','02','03'].flatMap(m=>[17,19,21].map(d=>m+'-'+d))
+const prices={'01':9500,'02':11500,'03':9500}
+const skus=Object.keys(prices).flatMap(m=>[16,17,19,21].map(d=>m+'-'+d))
 function authorized(req,secret){
   const token=Buffer.from(req.headers.get('x-admin')||'')
   const expected=Buffer.from(secret||'')
@@ -17,13 +18,19 @@ function authorized(req,secret){
 }
 export function database(store,mode){
   const key='tcg5-'+mode
-  const fresh=()=>({orders:[],holds:{},stock:Object.fromEntries(skus.map(s=>[s,mode==='test'?10:0]))})
+  const fresh=()=>({orders:[],holds:{},stock:Object.fromEntries(skus.map(s=>[s,mode==='test'&&!s.endsWith('-21')?5:0]))})
+  // Older inventories have no 16 mm rows. Never overwrite an existing quantity.
+  function normalize(state){
+    if(!state)return fresh()
+    for(const sku of skus)state.stock[sku]??=0
+    return state
+  }
   return {
-    read:async()=>await store.get(key,{type:'json'})??fresh(),
+    read:async()=>normalize(await store.get(key,{type:'json'})),
     async change(fn){
       for(let i=0;i<6;i++){
         const current=await store.getWithMetadata(key,{type:'json'})
-        const state=current?.data??fresh()
+        const state=normalize(current?.data)
         const result=fn(state)
         const write=await store.setJSON(key,state,current?{onlyIfMatch:current.etag}:{onlyIfNew:true})
         if(write.modified)return result
@@ -45,7 +52,7 @@ function mail(o,kind,live){
   const address=live?[o.recipient,o.address].filter(Boolean).join('\n'):'Rue Exemple 1\n1000 Lausanne\nCH'
   const body=['Bonjour'+(live&&o.customer?' '+o.customer:'')+',',
     shipped?'Votre bague vient d’être expédiée. Merci pour votre confiance !':'Merci pour votre commande. J’ai bien reçu votre paiement et je vais préparer votre bague.',
-    'TCG5 / Modèle '+model+' · Ø '+d+' mm · 1 pièce'+(shipped?trackingText(job):'\nMontant payé · '+(o.amount_centimes/100).toFixed(2)+' CHF\n\nVous recevrez un e-mail dès que votre commande sera expédiée.'),
+    'TCG5 / Modèle '+model+' · Ø '+d+' mm · EU '+Math.round(Math.PI*d)+' · 1 pièce'+(shipped?trackingText(job):'\nMontant payé · '+(o.amount_centimes/100).toFixed(2)+' CHF\n\nVous recevrez un e-mail dès que votre commande sera expédiée.'),
     'Adresse de livraison'+(live?'':' fictive')+'\n'+address,'Matheo Dusong'].join('\n\n')
   return {job,subject,body,recipient:live?o.email:'matheo@dusong.ch',created_at:shipped?o.shipped_at:o.recorded_at}
 }
@@ -53,9 +60,8 @@ export async function handle(req,env,store,stripe){
   const url=new URL(req.url),route=url.pathname.replace(/^\/(api|\.netlify\/functions\/tcg5)\//,'')
   const live=env.TCG5_MODE==='live',mode=live?'live':'test'
   const db=database(store,mode)
-  const price=Number(env.TCG5_PRICE_CHF_CENTS||(live?0:18000))
   const enabled=Boolean(env.TCG5_MODE===mode && stripe && env.STRIPE_WEBHOOK_SECRET && env.RESEND_API_KEY &&
-    env.TCG5_ADMIN_SECRET?.length>=32 && Number.isSafeInteger(price)&&price>0 && env.TCG5_ORIGIN===url.origin)
+    env.TCG5_ADMIN_SECRET?.length>=32 && env.TCG5_ORIGIN===url.origin)
   const start=req.method==='POST'
   const send=async(id,kind)=>{
     const o=(await db.read()).orders.find(x=>x.id===id)
@@ -105,14 +111,17 @@ export async function handle(req,env,store,stripe){
   }
   if(start&&(req.headers.get('origin')!==url.origin||!req.headers.get('content-type')?.startsWith('application/json')))fail(403)
   const input=start?await req.json():{}
-  if(start&&route==='catalog')return json(enabled?{enabled,stock:available(await db.read()),price,test:!live}:{enabled:false})
+  if(start&&route==='catalog')return json(enabled?{enabled,stock:available(await db.read()),prices,test:!live}:{enabled:false})
   if(start&&route==='start'){
     if(!enabled||!skus.includes(input.sku))fail(403)
     const sku=input.sku,ref=randomUUID()
     const [model,d]=sku.split('-')
+    const price=prices[model]
+    if(input.expectedPrice!==undefined&&input.expectedPrice!==price)fail(409)
+    if(available(await db.read())[sku]<1)fail(409)
     const session=await stripe.checkout.sessions.create({
       mode:'payment',allowed_payment_method_types:['card'],locale:input.en?'en':'fr',
-      line_items:[{price_data:{currency:'chf',unit_amount:price,product_data:{name:'TCG5 / '+model+' — Ø '+d+' mm'}},quantity:1}],
+      line_items:[{price_data:{currency:'chf',unit_amount:price,product_data:{name:'TCG5 / '+model+' — Ø '+d+' mm · EU '+Math.round(Math.PI*d)}},quantity:1}],
       shipping_address_collection:{allowed_countries:['CH']},expires_at:Math.floor(Date.now()/1000)+1860,
       metadata:{tcg5:ref,shop:url.origin},
       success_url:url.origin+'/project/tcg5?session_id={CHECKOUT_SESSION_ID}',cancel_url:url.origin+'/project/tcg5?cancel=1'})
@@ -178,7 +187,7 @@ export async function handle(req,env,store,stripe){
   const s=await db.read()
   const orders=s.orders.map(({id,sku,amount_centimes,status,recorded_at,shipped_at})=>({id,sku,amount_centimes,status,recorded_at,shipped_at})).reverse()
   const sends=s.orders.flatMap(o=>Object.entries(o.sent).map(([kind,accepted])=>({order_id:o.id,kind,accepted})))
-  return json({orders,sends,stock:s.stock,mode:live?'Stripe · Production':'Stripe · Test',email:!!env.RESEND_API_KEY})
+  return json({orders,sends,prices,stock:s.stock,mode:live?'Stripe · Production':'Stripe · Test',email:!!env.RESEND_API_KEY})
 }
 export default async function handler(req){
   try{

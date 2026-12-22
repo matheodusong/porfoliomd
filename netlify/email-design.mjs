@@ -6,7 +6,7 @@ const font="font-family:'IBM Plex Mono',Menlo,Consolas,'Courier New',monospace;f
 const table='role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="width:100%;border-collapse:collapse"'
 const line=(label,value)=>`<tr><td style="${font}font-size:12px;color:#656565;border-top:1px solid #ddd;padding:11px 0">${label}</td><td align="right" style="${font}font-size:12px;border-top:1px solid #ddd;padding:11px 0">${value}</td></tr>`
 export function design(job,body){
-  if(!/^0[123]-(17|19|21)$/.test(job.sku))throw Error('Modèle inconnu')
+  if(!/^0[123]-(16|17|19|21)$/.test(job.sku))throw Error('Modèle inconnu')
   const [m,d]=job.sku.split('-')
   const ref=job.order_id>0?String(job.order_id).padStart(3,'0'):'DÉMO'
   const ship=job.kind==='shipping'
@@ -27,7 +27,7 @@ export function design(job,body){
   <div style="${font}font-size:11px;letter-spacing:1px;color:#666">COMMANDE N° ${ref}</div>
   <div style="${font}font-size:15px;line-height:1.4;padding:12px 0 2px">TCG5 / MODÈLE ${m}</div>
   <div style="${font}font-size:12px;color:#555;padding-bottom:18px">Titane grade 5</div>
-  <table ${table}>${line('Diamètre','Ø '+d+'&nbsp;mm')}${line('Quantité','1')}${ship?'':line('Payé',(job.amount_centimes/100).toFixed(2).replace('.00','')+'&nbsp;CHF')}</table></td></tr></table>
+  <table ${table}>${line('Taille','EU '+Math.round(Math.PI*d)+' · Ø '+d+'&nbsp;mm')}${line('Quantité','1')}${ship?'':line('Payé',(job.amount_centimes/100).toFixed(2).replace('.00','')+'&nbsp;CHF')}</table></td></tr></table>
   ${tracking?`<div style="${font}margin-top:24px;border-top:1px solid #ddd;padding-top:20px">
     <div style="font-size:11px;letter-spacing:1px">SUIVI LA POSTE</div>
     <div style="font-size:14px;padding:8px 0 14px">${tracking}</div>

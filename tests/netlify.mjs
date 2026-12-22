@@ -16,7 +16,7 @@ const env={TCG5_ADMIN_SECRET:randomUUID(),TCG5_ORIGIN:origin,STRIPE_WEBHOOK_SECR
 const sessions=[]
 const stripe={checkout:{sessions:{
  async create(data){
-  const s={...data,id:'cs_test_'+sessions.length,url:'https://checkout.stripe.com/'+sessions.length,amount_total:18000,currency:'chf',livemode:false,payment_status:'paid',customer_details:{name:'Client',email:'test@example.org'}}
+  const s={...data,id:'cs_test_'+sessions.length,url:'https://checkout.stripe.com/'+sessions.length,amount_total:data.line_items[0].price_data.unit_amount,currency:'chf',livemode:false,payment_status:'paid',customer_details:{name:'Client',email:'test@example.org'}}
   sessions.push(s);return s
  },async expire(id){sessions.find(x=>x.id===id).expired=true},async retrieve(id){return sessions.find(x=>x.id===id)}
 }},webhooks:{constructEvent(text,sig){if(sig!=='valid')throw Error();return JSON.parse(text)}}}
@@ -34,8 +34,12 @@ assert.equal((await call('catalog',{})).enabled,false)
 await assert.rejects(call('admin'),{http:401})
 await assert.rejects(call('order/1'),{http:401})
 env.TCG5_MODE='test'
+const catalog=await call('catalog',{})
+assert.deepEqual(catalog.prices,{'01':9500,'02':11500,'03':9500})
+assert.equal(Object.keys(catalog.stock).length,12)
+assert.equal(Object.values(catalog.stock).reduce((x,y)=>x+y),45)
 const sku='02-17'
-await call('admin',[{sku,before:10,quantity:1}],true)
+await call('admin',[{sku,before:5,quantity:1}],true)
 const attempts=await Promise.allSettled([call('start',{sku}),call('start',{sku})])
 assert.equal(attempts.filter(x=>x.status==='fulfilled').length,1)
 assert.equal((await call('catalog',{})).stock[sku],0)
@@ -54,4 +58,15 @@ assert.equal(sent.length,2)
 assert(sent[1].html.includes('formattedParcelCodes=99.35.123456.12345678'))
 assert(!sent[1].html.includes('test@example.org'))
 assert.equal((await database(store,'live').read()).stock[sku],0)
+assert.equal(paid.amount_total,11500)
+for(const model of ['01','02','03']){
+ await assert.rejects(call('start',{sku:model+'-21'}),{http:409})
+ await assert.rejects(call('start',{sku:model+'-16',expectedPrice:18000}),{http:409})
+ await call('start',{sku:model+'-16',price:1})
+ const order=sessions.at(-1)
+ assert.equal(order.amount_total,model==='02'?11500:9500)
+ await emit(order)
+ assert(sent.at(-1).html.includes('EU 50'))
+ assert(sent.at(-1).html.includes(model==='02'?'115&nbsp;CHF':'95&nbsp;CHF'))
+}
 console.log('Shop checks OK')

@@ -1,6 +1,6 @@
 const drafts=new Map()
 const el=id=>document.getElementById(id)
-const models=['01','02','03'], diameters=[17,19,21]
+const models=['01','02','03'], diameters=[16,17,19,21]
 const money=n=>new Intl.NumberFormat('fr-CH',{maximumFractionDigits:2}).format(n/100)+' CHF'
 const sum=values=>values.reduce((a,b)=>a+b,0)
 let state,editing=false,busy=false
@@ -127,9 +127,9 @@ function render(){
     const rows=diameters.map(d=>{
       const sku=m+'-'+d,n=stock[sku]
       const field=editing?'<input required type="number" inputmode="numeric" min="0" max="9999" step="1" data-sku="'+sku+'" value="'+n+'" aria-label="Modèle '+m+', '+d+' mm">':n||'Épuisé'
-      return '<div class="quantity"><span>Ø '+d+' mm</span>'+field+'</div>'
+      return '<div class="quantity"><span>EU '+Math.round(Math.PI*d)+' · Ø '+d+' mm</span>'+field+'</div>'
     }).join('')
-    return '<div class="model"><img src="/images/tcg5/image-'+(i+1)+'.jpg" alt="Bague TCG5 '+m+'"><h3>Modèle '+m+'<span>'+total+' p.</span></h3>'+rows+'</div>'
+    return '<div class="model"><img src="/images/tcg5/image-'+(i+1)+'.jpg" alt="Bague TCG5 '+m+'"><h3>Modèle '+m+' · '+money(state.prices[m])+'<span>'+total+' p.</span></h3>'+rows+'</div>'
   }).join('')
   el('cancel').hidden=!editing
   el('refresh').disabled=editing
