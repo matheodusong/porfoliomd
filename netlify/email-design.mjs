@@ -39,12 +39,12 @@ export function design(job,body){
   <div style="${font}font-size:11px;border-top:1px solid #111;padding-top:15px;margin-top:32px;letter-spacing:1px">MATHEO DUSONG</div>
   <div style="${font}font-size:11px;color:#666;padding-top:6px">${job.live?'':'Test · Aucun paiement ni envoi de colis réel.'}</div>
   </td></tr></table></div>`
-  return {html,cid,photo:Number(m)}
+  return {html,cid,photo:job.photo??Number(m)}
 }
 export function withPhoto(job,mail){
   const {html,cid,photo}=design(job,mail.text)
   const content=readFileSync('public/images/tcg5/image-'+photo+'.jpg').toString('base64')
-  return {...mail,html,attachments:[{filename:'TCG5-0'+photo+'.jpg',content,content_id:cid,content_type:'image/jpeg'}]}
+  return {...mail,html,attachments:[{filename:'TCG5-'+job.sku.split('-')[0]+'.jpg',content,content_id:cid,content_type:'image/jpeg'}]}
 }
 
 export function eml(job,m){

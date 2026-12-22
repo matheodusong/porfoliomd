@@ -1,3 +1,4 @@
+import {readFileSync} from 'node:fs'
 import assert from 'node:assert/strict'
 import {handle,database} from '../netlify/functions/tcg5.mjs'
 import {randomUUID} from 'node:crypto'
@@ -35,7 +36,7 @@ await assert.rejects(call('admin'),{http:401})
 await assert.rejects(call('order/1'),{http:401})
 env.TCG5_MODE='test'
 const catalog=await call('catalog',{})
-assert.deepEqual(catalog.prices,{'01':9500,'02':11500,'03':9500})
+assert.deepEqual(catalog.prices,{'01':11500,'02':9500,'03':9500})
 assert.equal(Object.keys(catalog.stock).length,12)
 assert.equal(Object.values(catalog.stock).reduce((x,y)=>x+y),45)
 const sku='02-17'
@@ -58,15 +59,18 @@ assert.equal(sent.length,2)
 assert(sent[1].html.includes('formattedParcelCodes=99.35.123456.12345678'))
 assert(!sent[1].html.includes('test@example.org'))
 assert.equal((await database(store,'live').read()).stock[sku],0)
-assert.equal(paid.amount_total,11500)
+assert.equal(paid.amount_total,9500)
 for(const model of ['01','02','03']){
  await assert.rejects(call('start',{sku:model+'-21'}),{http:409})
  await assert.rejects(call('start',{sku:model+'-16',expectedPrice:18000}),{http:409})
  await call('start',{sku:model+'-16',price:1})
  const order=sessions.at(-1)
- assert.equal(order.amount_total,model==='02'?11500:9500)
+ assert.equal(order.amount_total,model==='01'?11500:9500)
  await emit(order)
+ const image=sent.at(-1).attachments[0]
+ assert.equal(image.filename,'TCG5-'+model+'.jpg')
+ assert.equal(image.content,readFileSync('public/images/tcg5/image-'+({'01':2,'02':1,'03':3})[model]+'.jpg').toString('base64'))
  assert(sent.at(-1).html.includes('EU 50'))
- assert(sent.at(-1).html.includes(model==='02'?'115&nbsp;CHF':'95&nbsp;CHF'))
+ assert(sent.at(-1).html.includes(model==='01'?'115&nbsp;CHF':'95&nbsp;CHF'))
 }
 console.log('Shop checks OK')

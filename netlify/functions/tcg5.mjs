@@ -9,7 +9,8 @@ const json=(data,status=200)=>Response.json(data,{status,headers})
 const fail=status=>{throw Object.assign(new Error('Request refused'),{http:status})}
 const now=()=>new Date().toISOString().replace('T',' ').slice(0,19)
 const clean=s=>String(s||'').replace(/[\r\n]/g,' ').slice(0,250)
-const prices={'01':9500,'02':11500,'03':9500}
+const prices={'01':11500,'02':9500,'03':9500}
+const photos={'01':2,'02':1,'03':3}
 const skus=Object.keys(prices).flatMap(m=>[16,17,19,21].map(d=>m+'-'+d))
 function authorized(req,secret){
   const token=Buffer.from(req.headers.get('x-admin')||'')
@@ -84,7 +85,7 @@ export async function handle(req,env,store,stripe){
       if(!hold||hold.session!==session.id||hold.price!==session.amount_total||s.stock[hold.sku]<1)fail(409)
       const c=session.customer_details||{},sh=session.collected_information?.shipping_details||session.shipping_details||{}
       const a=sh.address||{}
-      const order={id:s.orders.length+1,ref,session:session.id,sku:hold.sku,amount_centimes:hold.price,
+      const order={id:s.orders.length+1,ref,session:session.id,sku:hold.sku,photo:hold.photo,amount_centimes:hold.price,
         status:'paid',recorded_at:now(),shipped_at:null,tracking:null,customer:clean(c.name||sh.name),
         recipient:clean(sh.name),email:clean(c.email||session.customer_email),
         address:[a.line1,a.line2,[a.postal_code,a.city].join(' '),a.state,a.country].filter(Boolean).map(clean).join('\n'),sent:{}}
@@ -128,7 +129,7 @@ export async function handle(req,env,store,stripe){
     try{
       await db.change(s=>{
         if(available(s)[sku]<1)fail(409)
-        s.holds[ref]={sku,price,session:session.id}
+        s.holds[ref]={sku,price,photo:photos[model],session:session.id}
       })
     }catch(e){await stripe.checkout.sessions.expire(session.id).catch(()=>{});throw e}
     return json({url:session.url})
@@ -187,7 +188,7 @@ export async function handle(req,env,store,stripe){
   const s=await db.read()
   const orders=s.orders.map(({id,sku,amount_centimes,status,recorded_at,shipped_at})=>({id,sku,amount_centimes,status,recorded_at,shipped_at})).reverse()
   const sends=s.orders.flatMap(o=>Object.entries(o.sent).map(([kind,accepted])=>({order_id:o.id,kind,accepted})))
-  return json({orders,sends,prices,stock:s.stock,mode:live?'Stripe · Production':'Stripe · Test',email:!!env.RESEND_API_KEY})
+  return json({orders,sends,prices,photos,stock:s.stock,mode:live?'Stripe · Production':'Stripe · Test',email:!!env.RESEND_API_KEY})
 }
 export default async function handler(req){
   try{

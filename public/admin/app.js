@@ -122,14 +122,14 @@ function render(){
   el('total').textContent=sum(Object.values(stock))
   el('count').textContent=orders.length
   el('amount').textContent=money(sum(orders.map(o=>o.amount_centimes)))
-  el('models').innerHTML=models.map((m,i)=>{
+  el('models').innerHTML=models.map(m=>{
     const total=sum(diameters.map(d=>stock[m+'-'+d]))
     const rows=diameters.map(d=>{
       const sku=m+'-'+d,n=stock[sku]
       const field=editing?'<input required type="number" inputmode="numeric" min="0" max="9999" step="1" data-sku="'+sku+'" value="'+n+'" aria-label="Modèle '+m+', '+d+' mm">':n||'Épuisé'
       return '<div class="quantity"><span>EU '+Math.round(Math.PI*d)+' · Ø '+d+' mm</span>'+field+'</div>'
     }).join('')
-    return '<div class="model"><img src="/images/tcg5/image-'+(i+1)+'.jpg" alt="Bague TCG5 '+m+'"><h3>Modèle '+m+' · '+money(state.prices[m])+'<span>'+total+' p.</span></h3>'+rows+'</div>'
+    return '<div class="model"><img src="/images/tcg5/image-'+state.photos[m]+'.jpg" alt="Bague TCG5 '+m+'"><h3>Modèle '+m+' · '+money(state.prices[m])+'<span>'+total+' p.</span></h3>'+rows+'</div>'
   }).join('')
   el('cancel').hidden=!editing
   el('refresh').disabled=editing

@@ -52,7 +52,7 @@ const ProjectDetail = ({ project, isOpen, onClose }: ProjectDetailProps) => {
   const credits = lang === "en" ? project.creditsEn ?? project.credits : project.credits;
 
   const images = Array.from({ length: count }, (_, i) => ({
-    src: getProjectImage(project.imageFolder, i + 1),
+    src: getProjectImage(project.imageFolder, project.slug === "tcg5" && i < 2 ? 2 - i : i + 1),
     alt: i === 0 ? `${project.title} - ${subtitle} by Matheo Dusong` : `${project.title} detail view ${i}`,
   }));
 
