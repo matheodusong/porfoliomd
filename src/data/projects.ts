@@ -184,12 +184,12 @@ export const projects: ProjectData[] = [
     description:
       "Dans la continuité du projet 316, TCG5 est une production de 90 bagues en titane grade 5, réparties en trois modèles de 30 exemplaires chacun. Les finitions, notamment le brossage et le polissage, sont réalisées à la main.",
     materiality: "Titane grade 5. Brossage et polissage réalisés à la main. 2026.",
-    credits: "Photos par Gawad Manccini.",
+    credits: "Photos par Gawad Mancini.",
     subtitleEn: "Titanium rings",
     descriptionEn:
       "Building on project 316, TCG5 is a production of 90 grade 5 titanium rings, comprising three models with 30 pieces of each. Finishing, including brushing and polishing, is carried out by hand.",
     materialityEn: "Grade 5 titanium. Hand-brushed and hand-polished finishes. 2026.",
-    creditsEn: "Photos by Gawad Manccini.",
+    creditsEn: "Photos by Gawad Mancini.",
     imageFolder: "tcg5",
     imageCount: 4,
   },
